@@ -272,7 +272,7 @@ namespace Specimen07
             mode = Mode.Play;
         }
 
-        void OpenLift() { mode = Mode.Lift; if (hud != null) hud.ShowLift(); }
+        void OpenLift() { mode = Mode.Lift; Snd("elevator_ding"); if (hud != null) hud.ShowLift(); }   // 엘리베이터 층 선택 창이 뜰 때 "띵"
         public void CloseLift() { if (hud != null) hud.HideLift(); mode = Mode.Play; }
         public void ChooseLift(string fid)
         {

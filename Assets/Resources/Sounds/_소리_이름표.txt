@@ -4,7 +4,8 @@ glass   수조 깨짐 (시작)        gulp    먹기 (지금: gulp.wav, 냠냠�
 morph   변신                    melt    변신 풀림
 sting   죽음                    huh     NPC 의심 ("음?")
 door    문 열림                 deny    실패/거부
-card    카드 획득               lift    엘리베이터
+card    카드 획득               lift    엘리베이터 (층 고르고 이동할 때)
+elevator_ding 엘리베이터 층 선택 창이 뜰 때 (지금: elevator_ding.wav)
 siren   경보 (1초마다 반복)     calm    경보 해제
 spotted 사람 시야에 걸림 (지금: spotted.mp3)
 dispatch 군인·경비 출동 (지금: dispatch.mp3)
