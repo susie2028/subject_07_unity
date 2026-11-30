@@ -37,9 +37,24 @@ namespace Specimen07
         [Header("이어하기 저장이 없을 때 버튼 글자 색")]
         public Color disabledTextColor = new Color(0.07f, 0.07f, 0.07f, 0.35f);
 
+        // 메인 메뉴 배경음악 (Resources/Sounds/bgm_main_menu, 반복). 크기 = 기본값 × 설정의 배경음악 %
+        const float MUSIC_VOL = 0.32f;   // Sfx.cs 의 배경음악 기본 크기와 같게
+        AudioSource music;
+        float musicCur;
+
+        void StartMusic()
+        {
+            var clip = Resources.Load<AudioClip>("Sounds/bgm_main_menu");
+            if (clip == null) return;
+            music = gameObject.AddComponent<AudioSource>();
+            music.clip = clip; music.loop = true; music.playOnAwake = false; music.volume = 0;
+            music.Play();
+        }
+
         void Start()
         {
             AudioListener.volume = 1f;
+            StartMusic();
             EnsureMusicRow();
             UseSlider(volumeValue, () => Settings.SfxVolume, v => { Settings.SfxVolume = v; RefreshSettings(); });
             UseSlider(musicValue, () => Settings.MusicVolume, v => { Settings.MusicVolume = v; RefreshSettings(); });
@@ -70,6 +85,13 @@ namespace Specimen07
 
         void Update()
         {
+            if (music != null)
+            {   // 처음엔 살짝 페이드 인, 설정에서 바꾸면 바로 따라감
+                float target = MUSIC_VOL * Settings.MusicVolume;
+                musicCur = Mathf.MoveTowards(musicCur, target, Time.unscaledDeltaTime * 0.6f);
+                if (musicCur > target) musicCur = target;
+                music.volume = musicCur;
+            }
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (settingsPanel != null) settingsPanel.SetActive(false);
