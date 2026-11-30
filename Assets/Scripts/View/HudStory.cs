@@ -1,4 +1,4 @@
-// 새 게임을 누르면 나오는 스토리 컷씬: 검은 화면 + 가운데 그림(얇은 테두리) + 아래 글자가 타자 치듯 나온다.
+// 스토리 컷씬 (새 게임 = Pages, 탈출 성공 = EndPages): 검은 화면 + 가운데 그림(얇은 테두리) + 아래 글자가 타자 치듯 나온다.
 // 그림: Assets/Resources/Art/Story/story_1.png ~ (원본은 Tools/art_src/story)
 // 글은 아래 Pages 표에서 바꾸면 된다. 다 끝나면 수조 유리가 깨지면서 게임 시작 (Game.FinishIntro).
 //
@@ -29,6 +29,17 @@ namespace Specimen07
                 text = "그리고 그날부터\n표본 07은 차가운 수조 안에 갇히게 되었다." },
         };
 
+        // 엔딩: 헬기 탈출 (Art/Story/ending_N.png, 원본 Tools/art_src/ending). 끝나면 걸린 시간·재시도·경보 카드
+        public static readonly StoryPage[] EndPages =
+        {
+            new StoryPage { image = "Story/ending_1",
+                text = "연구소장의 얼굴을 한 그것이 헬기에 오르자\n군인은 아무것도 묻지 않고 경례했다." },
+            new StoryPage { image = "Story/ending_2",
+                text = "이륙하고 얼마 지나지 않아\n소장의 손끝이 보랏빛으로 녹아내리기 시작했다." },
+            new StoryPage { image = "Story/ending_3",
+                text = "그날 밤 떠난 헬기는 끝내 돌아오지 않았다.\n그리고 <color=#b79cf0>표본 07</color>의 행방은 아무도 알지 못한다." },
+        };
+
         // ★ 배치 (1920×1080 기준)
         const float STORY_W = 1024, STORY_H = 576;   // 그림 크기 (그림 파일과 같게 두면 1:1로 또렷)
         const float STORY_Y = 110;                   // 그림을 화면 가운데에서 얼마나 위로
@@ -43,6 +54,8 @@ namespace Specimen07
         Text storyText, storyNext;
         CanvasGroup storyGroup;
         Coroutine storyCo;
+        System.Action storyDone;
+        public bool StoryPlaying { get { return ovStory != null && ovStory.activeSelf; } }
         bool storyKey;      // 이번 프레임에 넘기기 입력이 들어왔는지
 
         void BuildStory()
@@ -86,10 +99,30 @@ namespace Specimen07
         {
             game.sfx.Init();
             HideMenu();
+            PlayStory(Pages, () => game.FinishIntro());
+        }
+
+        // 탈출 성공: 엔딩 컷씬 → 결과 카드
+        public void ShowEnding()
+        {
+            PlayStory(EndPages, () => { HideIntro(); ShowClear(); });
+        }
+
+        void PlayStory(StoryPage[] pages, System.Action done)
+        {
             if (ovStory == null) BuildStory();
             ovStory.SetActive(true); ovStory.transform.SetAsLastSibling();
+            storyDone = done;
             if (storyCo != null) StopCoroutine(storyCo);
-            storyCo = StartCoroutine(StoryCo());
+            storyCo = StartCoroutine(StoryCo(pages));
+        }
+
+        void EndStory()
+        {
+            if (storyCo != null) StopCoroutine(storyCo);
+            storyCo = null;
+            var d = storyDone; storyDone = null;
+            if (d != null) d();
         }
 
         public void HideIntro()
@@ -102,14 +135,14 @@ namespace Specimen07
         // Game.HandleKeys 에서 부른다 (컷씬 중 키 입력)
         public void StoryInput(bool skipAll)
         {
-            if (skipAll) { game.FinishIntro(); return; }
+            if (skipAll) { EndStory(); return; }
             storyKey = true;
         }
 
         // 입력이 들어왔는지 확인하고 지운다
         bool TakeKey() { bool k = storyKey; storyKey = false; return k; }
 
-        IEnumerator StoryCo()
+        IEnumerator StoryCo(StoryPage[] Pages)
         {
             storyGroup.alpha = 0; storyNext.enabled = false;
             yield return new WaitForSecondsRealtime(0.3f);
@@ -162,7 +195,7 @@ namespace Specimen07
                 yield return new WaitForSecondsRealtime(0.15f);
             }
             storyCo = null;
-            game.FinishIntro();
+            EndStory();
         }
 
         // 앞에서 n글자까지 보이게. 열린 리치 텍스트 태그는 닫아 준다 (안 그러면 태그가 글자로 보임)

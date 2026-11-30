@@ -81,7 +81,7 @@ namespace Specimen07
             { "guard",      new CharDef("guard",      "경비원",      5, ViewShape.Half,   6,  "높음",     0.6f,  new[] { "clean", "lab", "sec" }, 25, "catch") },
             { "senior",     new CharDef("senior",     "고위 연구원", 6, ViewShape.Half,   8,  "보통",     1.0f,  new[] { "clean", "lab", "sec", "senior" }, 28, null) },
             { "soldier",    new CharDef("soldier",    "군인",        7, ViewShape.Half, 10, "매우 높음", 0.35f, new[] { "clean", "lab", "sec", "mil" }, 30, "shoot") },
-            { "director",   new CharDef("director",   "연구소장",    4, ViewShape.Cone,   4,  "매우 낮음", 2.6f,  new[] { "clean", "lab", "sec", "senior", "mil", "dir" }, 40, null) },
+            { "director",   new CharDef("director",   "연구소장",    4, ViewShape.Cone,   4,  "매우 낮음", 2.6f,  new[] { "clean", "lab", "sec", "senior", "mil", "dir" }, 120, null) },   // 소장: 이 몸으로 헬기까지 가야 해서 변신 시간 길게
         };
         public static readonly string[] CharOrder = { "cleaner", "researcher", "guard", "senior", "soldier", "director" };
 

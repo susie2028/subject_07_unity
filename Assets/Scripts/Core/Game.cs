@@ -318,7 +318,7 @@ namespace Specimen07
             SaveFile.Delete();
             runInSession = false; checkpoint = null;
             Snd("win");
-            if (hud != null) hud.ShowClear();
+            if (hud != null) hud.ShowEnding();   // 엔딩 컷씬 → 결과 카드 (HudStory.cs)
         }
 
         /* ================= 타일 판정 ================= */
@@ -1256,7 +1256,7 @@ namespace Specimen07
             {
                 if (mode == Mode.Title) sfx.SetMusic("bgm_main_menu");
                 else if (mode == Mode.Intro) sfx.SetMusic("bgm_main_menu", 0.7f);   // 스토리 컷씬: 메인 메뉴 음악을 조금 작게
-                else if (mode == Mode.Clear) sfx.SetMusic(null);
+                else if (mode == Mode.Clear) sfx.SetMusic("bgm_main_menu", 0.7f);   // 엔딩: 메인 메뉴 음악
                 else if (mode == Mode.Opening) sfx.SetMusic("bgm_play", 0.5f);
                 else sfx.SetMusic("bgm_play", mode == Mode.Pause || mode == Mode.Over ? 0.4f : 1f);
                 sfx.SetRotor(RotorLevel());
@@ -1270,6 +1270,7 @@ namespace Specimen07
             float k = S.heli.arrived ? 1f : Mathf.Lerp(0.12f, 0.85f, 1 - Mathf.Clamp01(S.heli.t / Cfg.heliTime));
             if (!G.def.pad.HasValue) k *= 0.3f;
             if (mode == Mode.Pause) k *= 0.4f;
+            if (mode == Mode.Clear) k *= 0.6f;   // 엔딩 컷씬 동안은 음악 뒤로 은은하게
             return k;
         }
 
@@ -1297,6 +1298,7 @@ namespace Specimen07
             }
             if (mode == Mode.Pause) { if (Inp.Down(KeyCode.Escape)) { if (hud != null && hud.HowToOpen) hud.CloseHowTo(); else Resume(); } return; }
             if (mode == Mode.Over) { if (Inp.Down(KeyCode.R) || Inp.Down(KeyCode.Return) || Inp.Down(KeyCode.Space)) Retry(); else if (Inp.Down(KeyCode.Escape)) GoToMenu(); return; }
+            if (mode == Mode.Clear && hud != null && hud.StoryPlaying) { if (Inp.Down(KeyCode.Escape)) hud.StoryInput(true); else if (Inp.AnyDown()) hud.StoryInput(false); return; }   // 엔딩 컷씬
             if (mode == Mode.Clear) { if (Inp.Down(KeyCode.Return)) NewRun(); else if (Inp.Down(KeyCode.Escape)) GoToMenu(); return; }
             if (mode == Mode.Play)
             {

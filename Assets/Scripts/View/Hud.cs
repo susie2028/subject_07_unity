@@ -365,9 +365,7 @@ namespace Specimen07
 
             // 클리어
             ovClear = Overlay("Clear", out card, 1000).gameObject;
-            Tag(card, "비행 기록   소장 전용기 이륙   탑승자 1명(소장)");
             Txt(card, "Head", "탈출 성공", 130, EXIT, TextAnchor.UpperLeft, true);
-            Txt(card, "Lede", "연구소장의 얼굴로 헬기에 올랐다. 조종사는 아무것도 묻지 않았다. 남은 비행 시간은 40분 — 그동안 이 모습이 버텨 주기만 하면 된다.", 26, FG);
             var stats = Row(card, "Stats", 60);
             stTime = Stat(stats, "걸린 시간"); stDeaths = Stat(stats, "재시도"); stAlarms = Stat(stats, "경보");
             row = Row(card, "Buttons", 12);
