@@ -741,6 +741,16 @@ namespace Specimen07
                 }
             }
             p.speedNow = dt > 0 ? U.Dist(ox, oy, p.x, p.y) / dt : 0;
+            // 주인공 발소리 (원래 몸일 때, 실제로 움직이는 동안). 달리면 더 촘촘하게
+            if (p.speedNow > 0.3f && Data.Forms[p.form].type == FormType.Body && sfx != null)
+            {
+                if ((playerStepT -= dt) <= 0)
+                {
+                    sfx.PlayVaried("player_step", p.sprinting ? 0.5f : 0.38f, 0.08f);
+                    playerStepT = p.sprinting ? PLAYER_STEP_RUN : PLAYER_STEP_WALK;
+                }
+            }
+            else playerStepT = 0.05f;   // 멈췄다 다시 움직이면 곧바로 한 번
             if (p.eatCd > 0) p.eatCd -= dt;
             if (p.npcCd > 0) p.npcCd -= dt;
             if (p.eating != null) p.sprinting = false;
@@ -1392,6 +1402,8 @@ namespace Specimen07
 
         // 안 보이는 곳에서 움직이는 NPC의 발소리 (방향·거리에 따라)
         float stepT;
+        float playerStepT;
+        const float PLAYER_STEP_WALK = 0.34f, PLAYER_STEP_RUN = 0.22f;   // 주인공 발소리 간격 (초)
         void Footsteps(float dt)
         {
             stepT -= dt;

@@ -11,7 +11,7 @@ namespace Specimen07
         const int SR = 22050;
         const float MASTER = 0.55f;
         public bool muted;
-        AudioSource oneShot, hum, spatial, music;
+        AudioSource oneShot, hum, spatial, music, stepSrc;
         string musicName; float musicLevel, musicCur;
         const float MUSIC_VOL = 0.32f;  // 배경음악 기본 크기 (설정의 배경음악 % 가 곱해짐)
         const float SFX_GAIN = 1.7f;    // 효과음 기본 크기 (설정의 효과음 % 가 곱해짐). 배경음악보다 잘 들리게 크게
@@ -24,6 +24,17 @@ namespace Specimen07
             hum = gameObject.AddComponent<AudioSource>(); hum.playOnAwake = false; hum.loop = true;
             spatial = gameObject.AddComponent<AudioSource>(); spatial.playOnAwake = false;
             music = gameObject.AddComponent<AudioSource>(); music.playOnAwake = false; music.loop = true; music.volume = 0;
+            stepSrc = gameObject.AddComponent<AudioSource>(); stepSrc.playOnAwake = false;
+        }
+
+        // 발소리처럼 자주 나는 소리: 매번 높낮이를 살짝 바꿔서 똑같이 반복되는 느낌을 줄인다
+        public void PlayVaried(string name, float volume, float pitchJitter)
+        {
+            if (muted || volume <= 0.01f) return;
+            var c = Get(name);
+            if (c == null) return;
+            stepSrc.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
+            stepSrc.PlayOneShot(c, volume * SFX_GAIN * Settings.SfxVolume);
         }
 
         // 배경음악: name = Resources/Sounds 의 파일 이름 (null이면 끔), level = 0~1 (일시정지 때 낮추기 등). 부드럽게 바뀐다.
