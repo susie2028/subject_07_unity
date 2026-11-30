@@ -147,15 +147,6 @@ namespace Specimen07
             { "other",   new[] { "괴, 괴물이다!", "경비! 경비!", "저게 뭐야!" } },
         };
 
-        public static readonly string[] IntroLines =
-        {
-            "실험 기록   제3연구소 B1 격리동",
-            "표본 07 — 섭취한 대상의 형태와 소지품을 일시적으로 복제함.",
-            "          유지 시간은 대상에 따라 다름.",
-            "외부 반출 경로 — 옥상 헬기(소장 전용)뿐.",
-            "처분 예정: 내일 09:00",
-        };
-
         public static readonly Dictionary<string, string> Tips = new Dictionary<string, string>
         {
             { "body", "본모습은 어떤 시야에도 들어가면 안 된다. 바닥의 부채꼴(군인은 원)이 시야다. 시야가 지나간 뒤에 움직이자." },
