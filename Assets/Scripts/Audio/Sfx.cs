@@ -11,9 +11,11 @@ namespace Specimen07
         const int SR = 22050;
         const float MASTER = 0.55f;
         public bool muted;
-        AudioSource oneShot, hum, spatial, music, stepSrc;
+        AudioSource oneShot, hum, spatial, music, stepSrc, rotor;
+        float rotorLevel, rotorCur;
         string musicName; float musicLevel, musicCur;
         const float MUSIC_VOL = 0.32f;  // 배경음악 기본 크기 (설정의 배경음악 % 가 곱해짐)
+        const float ROTOR_VOL = 0.9f;   // 헬기 프로펠러 소리 최대 크기
         const float SFX_GAIN = 1.7f;    // 효과음 기본 크기 (설정의 효과음 % 가 곱해짐). 배경음악보다 잘 들리게 크게
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         bool inited;
@@ -25,6 +27,18 @@ namespace Specimen07
             spatial = gameObject.AddComponent<AudioSource>(); spatial.playOnAwake = false;
             music = gameObject.AddComponent<AudioSource>(); music.playOnAwake = false; music.loop = true; music.volume = 0;
             stepSrc = gameObject.AddComponent<AudioSource>(); stepSrc.playOnAwake = false;
+            rotor = gameObject.AddComponent<AudioSource>(); rotor.playOnAwake = false; rotor.loop = true; rotor.volume = 0;
+        }
+
+        // 헬기 프로펠러 소리 (Resources/Sounds/heli_rotor, 반복). level 0이면 서서히 꺼짐
+        public void SetRotor(float level)
+        {
+            rotorLevel = Mathf.Clamp01(level);
+            if (rotorLevel > 0 && !rotor.isPlaying)
+            {
+                if (rotor.clip == null) rotor.clip = Resources.Load<AudioClip>("Sounds/heli_rotor");
+                if (rotor.clip != null) { rotor.time = 0; rotorCur = 0; rotor.Play(); }
+            }
         }
 
         // 발소리처럼 자주 나는 소리: 매번 높낮이를 살짝 바꿔서 똑같이 반복되는 느낌을 줄인다
@@ -60,6 +74,13 @@ namespace Specimen07
             {
                 music.volume = musicCur;
                 if (musicCur <= 0.001f && musicName == null && music.isPlaying) music.Stop();
+            }
+            if (rotor != null && rotor.isPlaying)
+            {
+                float rt = muted ? 0 : rotorLevel * ROTOR_VOL * Settings.SfxVolume;
+                rotorCur = Mathf.MoveTowards(rotorCur, rt, Time.unscaledDeltaTime * 0.5f);
+                rotor.volume = rotorCur;
+                if (rotorCur <= 0.001f && rotorLevel <= 0) rotor.Stop();
             }
         }
 

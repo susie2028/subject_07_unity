@@ -650,7 +650,7 @@ namespace Specimen07
                     if (!HasCard(cn.req)) { Snd("deny"); Toast("소장 인증 실패 — 연구소장 카드 필요"); return; }
                     S.heli = new Heli { t = Cfg.heliTime, arrived = false };
                     Fl.wary = 2;
-                    Snd("card"); Snd("heli");
+                    Snd("card");
                     Toast("헬기 호출 — 착륙까지 버텨라");
                     return;
                 }
@@ -1254,7 +1254,18 @@ namespace Specimen07
                 if (mode == Mode.Title) sfx.SetMusic("bgm_main_menu");
                 else if (mode == Mode.Intro || mode == Mode.Clear) sfx.SetMusic(null);
                 else sfx.SetMusic("bgm_play", mode == Mode.Pause || mode == Mode.Over ? 0.4f : 1f);
+                sfx.SetRotor(RotorLevel());
             }
+        }
+
+        // 헬기 소리 크기: 호출하면 멀리서 작게 시작해 착륙할 때까지 점점 커진다. 헬리패드 층이 아니면 멀게, 일시정지 땐 작게
+        float RotorLevel()
+        {
+            if (S.heli == null || mode == Mode.Title || mode == Mode.Intro || mode == Mode.Over) return 0;
+            float k = S.heli.arrived ? 1f : Mathf.Lerp(0.12f, 0.85f, 1 - Mathf.Clamp01(S.heli.t / Cfg.heliTime));
+            if (!G.def.pad.HasValue) k *= 0.3f;
+            if (mode == Mode.Pause) k *= 0.4f;
+            return k;
         }
 
         void HandleKeys()
@@ -1344,7 +1355,7 @@ namespace Specimen07
             if (S.heli != null && !S.heli.arrived)
             {
                 S.heli.t -= dt;
-                if (S.heli.t <= 0) { S.heli.arrived = true; Toast("헬기 착륙 — 헬리패드로!"); Snd("heli"); }
+                if (S.heli.t <= 0) { S.heli.arrived = true; Toast("헬기 착륙 — 헬리패드로!"); }
             }
             UpdateFx(dt);
             UpdateCamera(dt);
