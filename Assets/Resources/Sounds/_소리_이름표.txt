@@ -17,3 +17,4 @@ blip    인트로 타자 소리        hum     배경 웅웅거림 (반복 재�
 bgm_main_menu  메인 메뉴 배경음악 (반복, 지금: bgm_main_menu.wav)
 bgm_play  게임 플레이 중 배경음악 (반복)
 ui_click  UI 버튼 클릭
+player_step  주인공 이동 소리 (지금: player_step.wav, 걸을 때 0.34초·달릴 때 0.22초마다)
