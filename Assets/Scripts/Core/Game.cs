@@ -1261,11 +1261,12 @@ namespace Specimen07
             Tick(dt);
             if (view != null) view.Render();
             if (hud != null) hud.Refresh(false);
-            // 배경음악: 메인 메뉴는 bgm_main_menu, 인트로엔 끔, 일시정지·결과 화면에선 작게, 탈출 성공 후엔 끔
+            // 배경음악: 메인 메뉴·스토리 컷씬은 bgm_main_menu, 일시정지·결과 화면에선 작게, 탈출 성공 후엔 끔
             if (sfx != null)
             {
                 if (mode == Mode.Title) sfx.SetMusic("bgm_main_menu");
-                else if (mode == Mode.Intro || mode == Mode.Clear) sfx.SetMusic(null);
+                else if (mode == Mode.Intro) sfx.SetMusic("bgm_main_menu", 0.7f);   // 스토리 컷씬: 메인 메뉴 음악을 조금 작게
+                else if (mode == Mode.Clear) sfx.SetMusic(null);
                 else sfx.SetMusic("bgm_play", mode == Mode.Pause || mode == Mode.Over ? 0.4f : 1f);
                 sfx.SetRotor(RotorLevel());
             }
@@ -1283,7 +1284,7 @@ namespace Specimen07
 
         void HandleKeys()
         {
-            if (mode == Mode.Intro) { if (Inp.AnyDown()) FinishIntro(); return; }
+            if (mode == Mode.Intro) { if (Inp.Down(KeyCode.Escape)) { if (hud != null) hud.StoryInput(true); else FinishIntro(); } else if (Inp.AnyDown()) { if (hud != null) hud.StoryInput(false); else FinishIntro(); } return; }   // 스토리 컷씬: 아무 키 = 넘기기, Esc = 건너뛰기
             if (mode == Mode.Title)
             {
                 if (hud == null) return;

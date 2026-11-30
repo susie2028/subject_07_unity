@@ -62,8 +62,7 @@ namespace Specimen07
         readonly List<Image> bubbleBgs = new List<Image>(); readonly List<Text> bubbleTexts = new List<Text>(); readonly List<Text> marks = new List<Text>();
         RectTransform bubbleLayer;
         // 오버레이
-        GameObject ovHowTo, ovIntro, ovLift, ovOver, ovClear;
-        Text introLog; Coroutine introCo;
+        GameObject ovHowTo, ovLift, ovOver, ovClear;
         RectTransform liftList;
         Text overHead, overReason, overTip;
         Text stTime, stDeaths, stAlarms;
@@ -344,11 +343,8 @@ namespace Specimen07
             var row = Row(card, "Buttons", 12);
             Btn(row, "닫기", PANEL, FG, () => ovHowTo.SetActive(false), 220, 64);
 
-            // 인트로
-            ovIntro = Overlay("Intro", out card, 1100).gameObject;
-            introLog = Txt(card, "Log", "", 30, Data.Hex("#cfe0d8")); Fixed(introLog, -1, 280);
-            Txt(card, "Skip", "아무 키나 누르면 건너뜁니다", 18, MUTED);
-            ovIntro.GetComponent<Image>().gameObject.AddComponent<Button>().onClick.AddListener(() => game.FinishIntro());
+            // 인트로 = 스토리 컷씬 (HudStory.cs)
+            BuildStory();
 
             // 엘리베이터
             ovLift = Overlay("Lift", out card, 560).gameObject;
@@ -414,31 +410,9 @@ namespace Specimen07
         }
 
         /* ================= 화면 전환 ================= */
-        public void HideAllOverlays() { HideMenu(); HidePause(); HideTutorial(); ovHowTo.SetActive(false); ovIntro.SetActive(false); ovLift.SetActive(false); ovOver.SetActive(false); ovClear.SetActive(false); }
+        public void HideAllOverlays() { HideMenu(); HidePause(); HideTutorial(); ovHowTo.SetActive(false); if (ovStory != null) ovStory.SetActive(false); ovLift.SetActive(false); ovOver.SetActive(false); ovClear.SetActive(false); }
         public void ShowTitle() { HideAllOverlays(); ShowMenu(); hudRoot.SetActive(false); }
         public void ShowHowTo() { ovHowTo.SetActive(true); ovHowTo.transform.SetAsLastSibling(); }
-
-        public void ShowIntro()
-        {
-            game.sfx.Init();
-            HideMenu(); ovIntro.SetActive(true);
-            if (introCo != null) StopCoroutine(introCo);
-            introCo = StartCoroutine(IntroCo());
-        }
-        IEnumerator IntroCo()
-        {
-            string full = string.Join("\n", Data.IntroLines);
-            for (int i = 1; i <= full.Length; i++)
-            {
-                introLog.text = full.Substring(0, i) + "<color=#cfe0d8>▌</color>";
-                char ch = full[i - 1];
-                if (ch != ' ' && ch != '\n' && i % 2 == 1) game.sfx.Play("blip");
-                yield return new WaitForSeconds(ch == '\n' ? 0.38f : 0.03f);
-            }
-            yield return new WaitForSeconds(1.1f);
-            game.FinishIntro();
-        }
-        public void HideIntro() { if (introCo != null) StopCoroutine(introCo); introCo = null; ovIntro.SetActive(false); }
 
         public void OnBeginPlay()
         {
