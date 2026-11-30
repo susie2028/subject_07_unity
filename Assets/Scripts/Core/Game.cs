@@ -8,9 +8,9 @@ using UnityEngine;
 
 namespace Specimen07
 {
-    public enum Mode { Title, Intro, Play, Lift, Dying, Over, Clear, Pause, Tutorial }
+    public enum Mode { Title, Intro, Play, Lift, Dying, Over, Clear, Pause, Tutorial, Opening }
 
-    public class Game : MonoBehaviour
+    public partial class Game : MonoBehaviour
     {
         public static Game I { get; private set; }
 
@@ -108,12 +108,7 @@ namespace Specimen07
         {
             if (mode != Mode.Intro) return;
             if (hud != null) hud.HideIntro();
-            Snd("glass");
-            if (hud != null) hud.Flash();
-            NewRun();
-            var st = G.def.Arrive("start");
-            for (int i = 0; i < 26; i++) SpawnParticle(st.x, st.y, i % 3 != 0 ? Data.Hex("#9fd8d6") : Data.Hex("#a47be6"), U.Rand(2, 6), U.Rand(0.5f, 1.1f), U.Rand(1.5f, 3.5f));
-            Toast("쨍그랑.");
+            StartOpening();   // 수조 앞 대화 → 유리 깨짐 → 게임 시작 (GameOpening.cs)
         }
 
         void BeginPlay()
@@ -883,7 +878,7 @@ namespace Specimen07
             bool looking = (n.state == NpcState.Patrol && n.wait > 0) || (n.search != null && n.search.looking && (n.lockT <= 0));
             float turn = looking ? Cfg.lookTurnRate : Cfg.turnRate * (n.state == NpcState.Chase || n.state == NpcState.Flee ? 1.6f : 1f);
             n.face = U.ApproachAng(n.face, n.desFace, turn * dt);
-            if (n.frozen) return;
+            if (n.frozen || n.scripted) return;
             if (n.stunT > 0)
             {
                 n.stunT -= dt;
@@ -1267,6 +1262,7 @@ namespace Specimen07
                 if (mode == Mode.Title) sfx.SetMusic("bgm_main_menu");
                 else if (mode == Mode.Intro) sfx.SetMusic("bgm_main_menu", 0.7f);   // 스토리 컷씬: 메인 메뉴 음악을 조금 작게
                 else if (mode == Mode.Clear) sfx.SetMusic(null);
+                else if (mode == Mode.Opening) sfx.SetMusic("bgm_play", 0.5f);
                 else sfx.SetMusic("bgm_play", mode == Mode.Pause || mode == Mode.Over ? 0.4f : 1f);
                 sfx.SetRotor(RotorLevel());
             }
@@ -1285,6 +1281,7 @@ namespace Specimen07
         void HandleKeys()
         {
             if (mode == Mode.Intro) { if (Inp.Down(KeyCode.Escape)) { if (hud != null) hud.StoryInput(true); else FinishIntro(); } else if (Inp.AnyDown()) { if (hud != null) hud.StoryInput(false); else FinishIntro(); } return; }   // 스토리 컷씬: 아무 키 = 넘기기, Esc = 건너뛰기
+            if (mode == Mode.Opening) { if (Inp.Down(KeyCode.Escape)) SkipOpening(); else if (Inp.AnyDown() && hud != null) hud.DialogueInput(); return; }   // 오프닝: 아무 키 = 다음 대사, Esc = 건너뛰기
             if (mode == Mode.Title)
             {
                 if (hud == null) return;
@@ -1319,6 +1316,7 @@ namespace Specimen07
         void Tick(float dt)
         {
             S.time += dt;
+            if (mode == Mode.Opening) { visValid = false; foreach (var n in Fl.npcs.ToArray()) UpdateNPC(n, dt); UpdateDoors(dt); UpdateFx(dt); UpdateCamera(dt); return; }
             if (mode == Mode.Title || mode == Mode.Intro) { visValid = false; foreach (var n in Fl.npcs.ToArray()) UpdateNPC(n, dt); UpdateDoors(dt); return; }
             if (mode == Mode.Dying)
             {

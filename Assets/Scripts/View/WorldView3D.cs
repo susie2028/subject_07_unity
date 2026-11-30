@@ -611,6 +611,38 @@ namespace Specimen07
             go.AddComponent<MeshRenderer>().sharedMaterial = m;
             go.transform.localPosition = new Vector3(x, h0, z); go.transform.localScale = new Vector3(w, h, d);
         }
+        // 오프닝: 주인공 수조를 깨지기 전 모습으로 (유리 원통 + 푸른 액체). 유리가 깨지면 끈다 → 바닥의 깨진 수조 자국만 남음
+        Transform sealedTank;
+        public void SetSealedTank(bool on)
+        {
+            if (sealedTank != null) Kill(sealedTank.gameObject);
+            sealedTank = null;
+            if (!on || G == null || floorRoot == null || !G.def.tank.HasValue) return;
+            var tp = G.def.tank.Value;
+            var root = new GameObject("SealedTank").transform; root.SetParent(floorRoot, false);
+            root.position = P(tp.x, 0, tp.y);
+            Material metal = ColMat(Data.Hex("#2b3244")), metal2 = ColMat(Data.Hex("#3a4358"));
+            Material ring = ColMat(new Color(0.35f, 0.72f, 1f), true);
+            const float R = 1.0f, H = 1.75f;
+            Cyl(root, metal, 0, 0, 0, R + 0.08f, 0.05f);                                     // 받침 (낮게: 주인공 발이 안 가려지게)
+            Cyl(root, ring, 0, 0.05f, 0, R + 0.02f, 0.02f);                                  // 아래 발광 링
+            Cyl(root, ColMat(new Color(0.3f, 0.72f, 1f, 0.2f)), 0, 0.07f, 0, R - 0.06f, H - 0.3f);   // 액체
+            Cyl(root, ColMat(new Color(0.8f, 0.94f, 1f, 0.12f)), 0, 0.05f, 0, R, H);        // 유리
+            for (int i = 0; i < 4; i++)
+            {   // 세로 기둥 4개 + 위 테두리 (위를 막는 뚜껑은 없음: 주인공이 가려지지 않게)
+                float a = i * Mathf.PI / 2 + Mathf.PI / 4;
+                Part(root, metal2, Mathf.Cos(a) * R, 0.05f, Mathf.Sin(a) * R, 0.08f, H, 0.08f);
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI * 2 / 12;
+                Part(root, metal, Mathf.Cos(a) * R, H, Mathf.Sin(a) * R, 0.56f, 0.07f, 0.08f);
+                root.GetChild(root.childCount - 1).localRotation = Quaternion.Euler(0, -(a * Mathf.Rad2Deg + 90), 0);   // 원을 따라 눕힘
+            }
+            Part(root, metal2, 0, H, 0.25f, 0.1f, 1.2f, 0.1f);                              // 위로 올라가는 배관
+            sealedTank = root;
+        }
+
         void Cyl(Transform root, Material m, float x, float h0, float z, float r, float h)
         {
             if (prism == null) prism = MakePrism(12);
@@ -814,7 +846,7 @@ namespace Specimen07
             int ci = 0;
             foreach (var n in F.npcs)
             {
-                if (!n.alive || n.Stunned || !InView(n.x, n.y, game.ViewDist(n) + 1)) continue;
+                if (!n.alive || n.Stunned || n.scripted || !InView(n.x, n.y, game.ViewDist(n) + 1)) continue;   // 오프닝 연출용 인물은 시야 없음
                 var mf = Pooled(conePool, ci++, () => NewMesh("Cone", spriteMat));
                 BuildCone(mf.sharedMesh, n);
             }
