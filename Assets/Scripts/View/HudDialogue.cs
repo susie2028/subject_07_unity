@@ -18,8 +18,8 @@ namespace Specimen07
         const float DLG_TAB_W = 380;               // 이름표 너비 (높이는 그림 16px × DLG_PX)
         const int DLG_FONT = 36, DLG_NAME_FONT = 36;
         const float DLG_TYPE = 0.035f;             // 글자 하나 나오는 간격 (초)
-        const float PORTRAIT_SCALE = 2f;           // 인물 그림 1픽셀 = 화면 2px
-        const float PORTRAIT_X = 330;              // 인물 그림 가운데의 화면 가장자리에서 거리
+        const float PORTRAIT_SCALE = 2.6f;         // 인물 그림 1픽셀 = 화면 몇 px
+        const float PORTRAIT_X = 370;              // 인물 그림 가운데의 화면 가장자리에서 거리
         const float PORTRAIT_BOTTOM = 70;          // 인물 그림 발끝 높이 (대화창 뒤로 다리가 살짝 가려짐)
         static readonly Color DIM = new Color(0.38f, 0.36f, 0.46f, 1);
 

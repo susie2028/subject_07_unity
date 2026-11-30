@@ -13,6 +13,7 @@ namespace Specimen07
     {
         // side: -1 = 고위 연구원 (왼쪽), 1 = 연구원 (오른쪽). expr = Art/Portrait/ 의 표정 그림
         //   senior_1 말함 / 2 손가락 모으고 음흉 / 3 크게 웃음 / 4 손가락질 / 5 시약 들고 / 6 안경 올림
+        //   (연구원 그림은 왼쪽을 보게 좌우 반전해 둠. 원본: Tools/art_src/portrait)
         //   researcher_1 서류 끌어안음 / 2 손가락 들고 설명 / 3 기겁 / 4 고민 / 5 풀죽음 / 6 커피
         struct Line { public int side; public string expr, text; public Line(int s, string e, string t) { side = s; expr = e; text = t; } }
         const string SENIOR = "고위 연구원", JUNIOR = "연구원", ME = "표본 07";
@@ -110,6 +111,7 @@ namespace Specimen07
             var tmp = new Npc { ch = "researcher" };
             var jStand = Walkable(tmp, tank + JUNIOR_STAND);
             opJunior = MakeActor("op_junior", "researcher", jStand, Mathf.Atan2(tank.y - jStand.y, tank.x - jStand.x));
+            opJunior.pal = "researcher_g";   // 대화창 그림처럼 갈색 머리 + 안경 (Tools/make_junior_glasses.py)
             var entry = Walkable(opJunior, tank + ENTRY);
             var sStand = Walkable(opJunior, tank + SENIOR_STAND);
             opSenior = MakeActor("op_senior", "senior", entry, -Mathf.PI / 2);

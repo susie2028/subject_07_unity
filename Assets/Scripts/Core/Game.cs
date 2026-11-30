@@ -736,8 +736,8 @@ namespace Specimen07
                 }
             }
             p.speedNow = dt > 0 ? U.Dist(ox, oy, p.x, p.y) / dt : 0;
-            // 이동 소리 (실제로 움직이는 동안). 원래 몸이면 슬라임 발소리, 사람이면 사람 발소리, 사물이면 끌리는 소리. 달리면 더 촘촘하게
-            if (p.speedNow > 0.3f && sfx != null)
+            // 이동 소리 (실제로 움직이는 동안). 원래 몸이면 슬라임 발소리, 사람이면 사람 발소리, 사물이면 소리 없음. 달리면 더 촘촘하게
+            if (p.speedNow > 0.3f && sfx != null && Data.Forms[p.form].type != FormType.Object)
             {
                 if ((playerStepT -= dt) <= 0)
                 {
@@ -750,11 +750,6 @@ namespace Specimen07
                     {   // 사람으로 변신: NPC와 같은 사람 발소리
                         sfx.PlayVaried("step", p.sprinting ? 0.5f : 0.4f, 0.06f);
                         playerStepT = p.sprinting ? 0.28f : 0.45f;
-                    }
-                    else
-                    {
-                        sfx.PlayVaried("object_move", p.sprinting ? 0.42f : 0.32f, 0.1f);
-                        playerStepT = p.sprinting ? OBJECT_MOVE_RUN : OBJECT_MOVE_WALK;
                     }
                 }
             }
@@ -1427,7 +1422,6 @@ namespace Specimen07
         float stepT;
         float playerStepT;
         const float PLAYER_STEP_WALK = 0.34f, PLAYER_STEP_RUN = 0.22f;   // 주인공 발소리 간격 (초)
-        const float OBJECT_MOVE_WALK = 0.55f, OBJECT_MOVE_RUN = 0.4f;    // 사물로 변신해서 움직일 때 끌리는 소리 간격 (초)
         void Footsteps(float dt)
         {
             stepT -= dt;
