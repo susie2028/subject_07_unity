@@ -131,6 +131,9 @@ namespace Specimen07
         }
     }
 
+    // 이게 붙은 버튼은 선택돼도 늘어나지 않고 색으로만 표시 (설정 창 버튼)
+    public class SelectColorOnly : MonoBehaviour {}
+
     // 마우스를 올리면 그 버튼을 선택 상태로 (키보드 선택 표시와 하나로)
     // 선택된 버튼은 메인 메뉴 버튼(SimpleMenuButton)처럼 양쪽으로 길어지고 글자가 연보라로.
     // 레이아웃(엘리베이터 목록 등)이 버튼 크기를 정하므로, 버튼 대신 뒤에 같은 그림의 띠를 깔아서 늘린다
@@ -140,7 +143,7 @@ namespace Specimen07
         static readonly Color TEXT_HOVER = new Color(0.82f, 0.70f, 1f, 1f);
 
         bool on; float k;
-        Image baseImg, band; Text label; Color labelColor; bool skip, ready; float baseAlpha = 1;
+        Image baseImg, band; Text label; Color labelColor; bool skip, ready, colorOnly; float baseAlpha = 1;
 
         void Setup()
         {
@@ -152,6 +155,8 @@ namespace Specimen07
             label = GetComponentInChildren<Text>();
             if (baseImg == null || baseImg.sprite == null) { skip = true; return; }
             baseAlpha = baseImg.color.a;
+            colorOnly = GetComponent<SelectColorOnly>() != null;   // 늘어나지 않고 글자색·밝기로만
+            if (colorOnly) return;
             var rt = new GameObject("SelectBand", typeof(RectTransform)).GetComponent<RectTransform>();
             rt.SetParent(transform, false); rt.SetSiblingIndex(0);   // 글자 뒤
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
@@ -166,7 +171,7 @@ namespace Specimen07
             if (s != null && s.interactable && EventSystem.current != null) EventSystem.current.SetSelectedGameObject(gameObject);
         }
 
-        public void OnSelect(BaseEventData e) { Setup(); if (skip) return; on = true; if (label != null) labelColor = label.color; }
+        public void OnSelect(BaseEventData e) { Setup(); if (skip) return; if (label != null && k <= 0) labelColor = label.color; on = true; }
         public void OnDeselect(BaseEventData e) { on = false; }
 
         // 글자색을 코드에서 바꾸는 버튼(미니맵 켜짐/꺼짐)은 이걸로: 선택이 풀리면 이 색으로 돌아감
@@ -179,10 +184,15 @@ namespace Specimen07
 
         void Update()
         {
-            if (skip || band == null) return;
+            if (skip || (band == null && !colorOnly)) return;
             if (!on && k <= 0) return;
             k = Mathf.MoveTowards(k, on ? 1 : 0, Time.unscaledDeltaTime * SPEED);
             float ease = 1 - (1 - k) * (1 - k);
+            if (colorOnly)
+            {
+                if (label != null) label.color = Color.Lerp(labelColor, TEXT_HOVER, ease);
+                return;
+            }
             float x = EXTRA / 2 * ease;
             band.rectTransform.offsetMin = new Vector2(-x, 0); band.rectTransform.offsetMax = new Vector2(x, 0);
             band.enabled = k > 0.001f;
