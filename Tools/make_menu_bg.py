@@ -1,5 +1,5 @@
 # 메인 화면 배경 움짤: Tools/art_src/menu/lab_bg_src.mp4 → Assets/Resources/Art/Menu/lab_N.png (초당 12장, 끝↔처음 이어지게)
-#  - 영상 둘레의 검은 테두리를 잘라내고 960×540 으로
+#  - 마지막 몇 장(색이 바뀜)은 빼고 960×540 으로 (KEEP = 앞에서부터 쓸 원본 장 수)
 #  - 끝부분 FADE 장을 처음 장면에 서서히 겹쳐서 반복할 때 튀지 않게
 # 실행: python3 Tools/make_menu_bg.py   (ffmpeg 필요)
 import glob
@@ -15,12 +15,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'art_src', 'menu', 'lab_bg_src.mp4')
 OUT = os.path.join(HERE, '..', 'Assets', 'Resources', 'Art', 'Menu')
 FPS, W, H, FADE = 12, 960, 540, 10
-CROP = '1438:813:136:135'   # 검은 테두리 안쪽 (w:h:x:y)
+KEEP = 119   # 원본(24fps) 0~118장만. 119장부터 색이 살짝 바뀜
 
 
 def main():
     tmp = tempfile.mkdtemp()
-    subprocess.run(['ffmpeg', '-v', 'error', '-i', SRC, '-vf', 'crop=%s,fps=%d' % (CROP, FPS), os.path.join(tmp, 'f_%03d.png')], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-i', SRC, '-vf', 'select=lt(n\\,%d),setpts=N/24/TB,fps=%d' % (KEEP, FPS), os.path.join(tmp, 'f_%03d.png')], check=True)
     frames = [np.asarray(Image.open(f).convert('RGB').resize((W, H), Image.LANCZOS)).astype(np.float32)
               for f in sorted(glob.glob(os.path.join(tmp, 'f_*.png')))]
     n = len(frames)
