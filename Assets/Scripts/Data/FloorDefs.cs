@@ -194,7 +194,7 @@ namespace Specimen07
             },
             new FloorDef {
                 id = "1F", name = "연구동", w = 64, h = 38, lethal = true, dark = 0.55f,
-                sub = "발각 즉시 끝, 연구원의 권한을 빼앗아라",
+                sub = "발각 즉시 끝, 엘리베이터를 찾아라",
                 rooms = new RoomDef[] {
                     new RoomDef("연구실 1", 1, 1, 14, 10, "lab", null, true),
                     new RoomDef("회의실", 16, 1, 14, 10, "office", null, true),

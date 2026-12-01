@@ -17256,8 +17256,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 1F
   floorName: "\uC5F0\uAD6C\uB3D9"
-  sub: "\uBC1C\uAC01 \uC989\uC2DC \uB05D \xB7 \uC5F0\uAD6C\uC6D0\uC758 \uAD8C\uD55C\uC744
-    \uBE7C\uC557\uC544\uB77C"
+  sub: "\uBC1C\uAC01 \uC989\uC2DC \uB05D, \uC5D8\uB9AC\uBCA0\uC774\uD130\uB97C \uCC3E\uC544\uB77C"
   lethal: 1
   dark: 0.55
   reinforce: []

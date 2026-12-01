@@ -228,7 +228,7 @@ namespace Specimen07
             EnterFloorVisual();
             bool first = !S.visited.Contains(id);
             if (first) S.visited.Add(id);
-            if (hud != null) hud.Banner(id, first ? FloorSub() : "체크포인트 저장됨");
+            if (hud != null) hud.Banner(id, first ? G.def.sub : "체크포인트 저장됨");
             SaveCheckpoint();
         }
 
@@ -1481,14 +1481,6 @@ namespace Specimen07
         }
 
         /* ================= HUD용 정보 ================= */
-        // 층에 처음 왔을 때 띄우는 설명. 1F 설명은 '연구원 권한'인데, 이미 연구 카드가 있으면 다음 목표(경비원)로
-        string FloorSub()
-        {
-            string sub = G.def.sub ?? "";
-            if (S.floorId == "1F" && S.cards.Contains("lab")) sub = sub.Replace("연구원의 권한", "경비원의 권한");
-            return sub;
-        }
-
         public string Objective()
         {
             Func<string, bool> has = c => S.cards.Contains(c);
