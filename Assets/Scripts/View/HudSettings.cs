@@ -54,7 +54,7 @@ namespace Specimen07
 
             // 미니맵: 토글 버튼. 오른쪽 끝을 위 줄들의 % 칸 오른쪽 끝에 맞춤
             var row = Row(card, "Row_미니맵", 16);
-            var l = Txt(row, "L", "미니맵", 26, FG, TextAnchor.MiddleLeft);   // 이름은 줄 가운데 높이에 (바·버튼과 같은 선) Fixed(l, SET_LABEL_W, 56);
+            var l = Txt(row, "L", "미니맵", 26, FG, TextAnchor.MiddleLeft); Fixed(l, SET_LABEL_W, 56);   // 이름은 줄 가운데 높이에 (바·버튼과 같은 선)
             float rowW = SET_LABEL_W + 16 + SET_BAR_W + 16 + SET_VALUE_W;
             var pad = R(row, "Pad", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(10, 10));
             Fixed(pad, rowW - SET_LABEL_W - 16 - SET_TOGGLE_W - 16, 10);
