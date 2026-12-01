@@ -140,7 +140,7 @@ namespace Specimen07
         static readonly Color TEXT_HOVER = new Color(0.82f, 0.70f, 1f, 1f);
 
         bool on; float k;
-        Image baseImg, band; Text label; Color labelColor; bool skip, ready;
+        Image baseImg, band; Text label; Color labelColor; bool skip, ready; float baseAlpha = 1;
 
         void Setup()
         {
@@ -151,6 +151,7 @@ namespace Specimen07
             baseImg = GetComponent<Image>();
             label = GetComponentInChildren<Text>();
             if (baseImg == null || baseImg.sprite == null) { skip = true; return; }
+            baseAlpha = baseImg.color.a;
             var rt = new GameObject("SelectBand", typeof(RectTransform)).GetComponent<RectTransform>();
             rt.SetParent(transform, false); rt.SetSiblingIndex(0);   // 글자 뒤
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
@@ -185,7 +186,8 @@ namespace Specimen07
             float x = EXTRA / 2 * ease;
             band.rectTransform.offsetMin = new Vector2(-x, 0); band.rectTransform.offsetMax = new Vector2(x, 0);
             band.enabled = k > 0.001f;
-            if (baseImg != null) baseImg.enabled = !band.enabled;   // 늘어나는 동안은 띠가 버튼 대신
+            // 늘어나는 동안은 띠가 버튼 대신 보인다. 버튼 그림은 끄지 않고 투명하게만 (끄면 클릭을 못 받음)
+            if (baseImg != null) { var c = baseImg.color; c.a = band.enabled ? 0 : baseAlpha; baseImg.color = c; }
             if (label != null) label.color = on ? Color.Lerp(labelColor, TEXT_HOVER, ease) : (k <= 0 ? labelColor : Color.Lerp(labelColor, TEXT_HOVER, ease));
         }
 
@@ -193,7 +195,7 @@ namespace Specimen07
         {
             on = false; k = 0;
             if (band != null) band.enabled = false;
-            if (baseImg != null) baseImg.enabled = true;
+            if (baseImg != null) { var c = baseImg.color; c.a = baseAlpha; baseImg.color = c; }
             if (label != null && ready && !skip && labelColor.a > 0) label.color = labelColor;
         }
     }
