@@ -20,9 +20,9 @@ namespace Specimen07
         public static readonly StoryPage[] Pages =
         {
             new StoryPage { image = "Story/story_1",
-                text = "깊은 지하의 한 연구소에서\n박사는 새로운 생명체를 만들어 냈다." },
+                text = "깊은 지하의 한 연구소에서\n한 고위 연구원이 새로운 생명체를 만들어 냈다." },
             new StoryPage { image = "Story/story_2",
-                text = "박사는 그것에게 이름 대신 번호를 붙였다.\n<color=#b79cf0><size=48>표본 07</size></color>" },
+                text = "그는 그것에게 이름 대신 번호를 붙였다.\n<color=#b79cf0><size=48>표본 07</size></color>" },
             new StoryPage { image = "Story/story_3",
                 text = "표본은 아무도 모르게 지하 격리동으로 옮겨졌다.\n상자 안에 무엇이 들었는지, 묻는 사람은 없었다." },
             new StoryPage { image = "Story/story_4",

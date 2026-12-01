@@ -79,7 +79,7 @@ namespace Specimen07
             { "cleaner",    new CharDef("cleaner",    "늙은 청소부", 3, ViewShape.Cone,   4,  "낮음",     1.8f,  new[] { "clean" }, 22, null) },
             { "researcher", new CharDef("researcher", "연구원",      4, ViewShape.Cone,   4,  "보통",     1.0f,  new[] { "clean", "lab" }, 25, null) },
             { "guard",      new CharDef("guard",      "경비원",      5, ViewShape.Half,   6,  "높음",     0.6f,  new[] { "clean", "lab", "sec" }, 25, "catch") },
-            { "senior",     new CharDef("senior",     "박사",       6, ViewShape.Half,   8,  "보통",     1.0f,  new[] { "clean", "lab", "sec", "senior" }, 28, null) },
+            { "senior",     new CharDef("senior",     "고위 연구원", 6, ViewShape.Half,   8,  "보통",     1.0f,  new[] { "clean", "lab", "sec", "senior" }, 28, null) },
             { "soldier",    new CharDef("soldier",    "군인",        7, ViewShape.Half, 10, "매우 높음", 0.35f, new[] { "clean", "lab", "sec", "mil" }, 30, "shoot") },
             { "director",   new CharDef("director",   "연구소장",    4, ViewShape.Cone,   4,  "매우 낮음", 2.6f,  new[] { "clean", "lab", "sec", "senior", "mil", "dir" }, 120, null) },   // 소장: 이 몸으로 헬기까지 가야 해서 변신 시간 길게
         };
@@ -93,7 +93,7 @@ namespace Specimen07
             { "clean",  new CardDef { id = "clean",  name = "청소", from = "늙은 청소부", color = Hex("#a9b4bb") } },
             { "lab",    new CardDef { id = "lab",    name = "연구", from = "연구원",      color = Hex("#7fb8e6") } },
             { "sec",    new CardDef { id = "sec",    name = "보안", from = "경비원",      color = Hex("#f3b04a") } },
-            { "senior", new CardDef { id = "senior", name = "박사", from = "한 박사", color = Hex("#b48cf0") } },
+            { "senior", new CardDef { id = "senior", name = "고위", from = "고위 연구원", color = Hex("#b48cf0") } },
             { "mil",    new CardDef { id = "mil",    name = "군",   from = "군인",        color = Hex("#86c46e") } },
             { "dir",    new CardDef { id = "dir",    name = "소장", from = "연구소장",    color = Hex("#ff5148") } },
         };
@@ -154,7 +154,7 @@ namespace Specimen07
             { "eating", "먹는 데 0.65초가 걸린다. 대상 말고 다른 사람의 시야가 비었는지 확인하자. 변장한 상태라면 대상의 눈앞에서도 덮칠 수 있다." },
             { "restricted", "사람 모습이라도 그 인물이 있을 이유가 없는 구역이 있다. 들킨 모습은 경보 동안 계속 수배된다." },
             { "laser", "레이저 그리드는 B1 기계실의 차단 장치로 끌 수 있다. 실험실 B의 환풍구로 우회하는 길도 있다." },
-            { "gas", "가스 함정은 2F 보안 통제실에서 해제한다. 박사 카드가 필요하다." },
+            { "gas", "가스 함정은 2F 보안 통제실에서 해제한다. 고위 연구원 카드가 필요하다." },
             { "caught", "경비원은 본모습이나 들킨 모습을 보면 쫓아온다. 시야를 끊고, 안 보이는 곳에서 다른 것을 먹어 모습을 바꾸자. 환풍구도 숨을 곳이다." },
             { "shot", "군인은 사방을 보지만 등 바로 뒤는 사각지대다. 등 뒤로 바짝 붙어 먹거나, 사람으로 변장해서 다가가자. 조준선이 다 차기 전에 벽 뒤로 숨어야 한다." },
         };

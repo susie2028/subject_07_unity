@@ -1,5 +1,5 @@
 // 오프닝 (스토리 컷씬 다음, 게임 시작 전): 수조 안의 표본 07
-//   1) 수조 옆에 연구원이 서 있고, 한 박사가 걸어 들어온다
+//   1) 수조 옆에 연구원이 서 있고, 고위 연구원이 걸어 들어온다
 //   2) 대화창: 폐기 처분 지시가 내려왔다는 이야기
 //   3) 둘이 나가면 혼잣말 → 유리 쨍그랑 → 게임 시작
 // 대사는 아래 Talk / Alone 표에서 바꾸면 된다. 아무 키 = 다음 대사, Esc = 건너뛰기.
@@ -11,12 +11,12 @@ namespace Specimen07
 {
     public partial class Game
     {
-        // side: -1 = 한 박사 (왼쪽), 1 = 연구원 (오른쪽). expr = Art/Portrait/ 의 표정 그림
+        // side: -1 = 고위 연구원 (왼쪽), 1 = 연구원 (오른쪽). expr = Art/Portrait/ 의 표정 그림
         //   senior_1 말함 / 2 손가락 모으고 음흉 / 3 크게 웃음 / 4 손가락질 / 5 시약 들고 / 6 안경 올림
         //   (연구원 그림은 왼쪽을 보게 좌우 반전해 둠. 원본: Tools/art_src/portrait)
         //   researcher_1 서류 끌어안음 / 2 손가락 들고 설명 / 3 기겁 / 4 고민 / 5 풀죽음 / 6 커피
         struct Line { public int side; public string expr, text; public Line(int s, string e, string t) { side = s; expr = e; text = t; } }
-        const string SENIOR = "한 박사", JUNIOR = "연구원", ME = "표본 07";
+        const string SENIOR = "고위 연구원", JUNIOR = "연구원", ME = "표본 07";
 
         static readonly Line[] Talk =
         {
@@ -117,7 +117,7 @@ namespace Specimen07
             opSenior = MakeActor("op_senior", "senior", entry, -Mathf.PI / 2);
 
             yield return new WaitForSeconds(1.2f);
-            // 한 박사 뚜벅뚜벅
+            // 고위 연구원 뚜벅뚜벅
             yield return WalkTo(opSenior, sStand, 12f);
             opSenior.desFace = Ang(opSenior, tank.x, tank.y);
             yield return new WaitForSeconds(0.6f);
@@ -139,7 +139,7 @@ namespace Specimen07
                 hud.HideDialogue();
             }
 
-            // 둘이 나간다 (박사 먼저, 연구원이 따라감)
+            // 둘이 나간다 (고위 연구원 먼저, 연구원이 따라감)
             opWalk = StartCoroutine(WalkTo(opSenior, entry, 12f));
             yield return new WaitForSeconds(0.5f);
             opJunior.desFace = Ang(opJunior, tank.x, tank.y);   // 한 번 뒤돌아보고

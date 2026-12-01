@@ -962,7 +962,7 @@ namespace Specimen07
             }
         }
 
-        /* ===== 겁먹고 도망치기: 들키면 끝나는 층이 아닌 곳에서, 쫓아오지 않는 사람(연구원·청소부·박사·소장)이
+        /* ===== 겁먹고 도망치기: 들키면 끝나는 층이 아닌 곳에서, 쫓아오지 않는 사람(연구원·청소부·고위 연구원·소장)이
            주인공 본모습·먹는 장면·수배된 모습을 보면 소리 지르고 반대쪽으로 달아난다 ===== */
         static readonly string[] FleeLines = { "으아악!", "괴, 괴물이다!", "살려줘!", "저리 가!", "경비! 경비!" };
         void StartFlee(Npc n)
@@ -1473,7 +1473,7 @@ namespace Specimen07
             if (!has("clean")) return "<b>늙은 청소부</b>를 먹고 직원 출입문으로";
             if (!has("lab")) return "1F에서 <b>연구원</b>의 출입 권한을 빼앗아라";
             if (!has("sec")) return "2F 보안동 — <b>경비원</b>의 보안 카드";
-            if (!has("senior")) return "3F 격리 윙의 <b>한 박사</b>" + (S.trapsOff.Contains("L3") ? "" : "\n레이저: B1 기계실 차단 또는 환풍구 우회");
+            if (!has("senior")) return "3F 격리 윙의 <b>고위 연구원</b>" + (S.trapsOff.Contains("L3") ? "" : "\n레이저: B1 기계실 차단 또는 환풍구 우회");
             var need = new List<string>();
             if (!S.trapsOff.Contains("G4")) need.Add("2F 통제실에서 <b>가스 해제</b>");
             if (!has("mil")) need.Add("<b>군인</b> 카드");

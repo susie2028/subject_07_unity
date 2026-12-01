@@ -2500,7 +2500,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a005e4d9ca804b608fd0e2723a1eda8f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  text: "[\uC5F0\uAD6C \uB178\uD2B8 \xB7 \uBC15\uC0AC \uD55C]\n\uD45C\uBCF8 07 \u2014
+  text: "[\uC5F0\uAD6C \uB178\uD2B8 \xB7 \uACE0\uC704 \uC5F0\uAD6C\uC6D0 \uD55C]\n\uD45C\uBCF8 07 \u2014
     \uACE0\uC704\uC9C1 \uC2E0\uC6D0 \uBCF5\uC81C \uAC00\uB2A5\uC131.\n4F \uC18C\uC7A5\uC2E4
     \uC804\uC2E4 \uAC00\uC2A4\uB294 2F \uD1B5\uC81C\uC2E4\uC5D0\uC11C \uAD00\uB9AC."
 --- !u!1 &134543718
@@ -6627,7 +6627,7 @@ GameObject:
   - component: {fileID: 423741952}
   - component: {fileID: 423741953}
   m_Layer: 0
-  m_Name: "\uBC15\uC0AC \uC624"
+  m_Name: "\uACE0\uC704 \uC5F0\uAD6C\uC6D0 \uC624"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6667,7 +6667,7 @@ MonoBehaviour:
   npcId: f4s
   ch: senior
   pal: senior
-  label: "\uBC15\uC0AC \uC624"
+  label: "\uACE0\uC704 \uC5F0\uAD6C\uC6D0 \uC624"
   face: 0
 --- !u!1 &423865067
 GameObject:
@@ -9613,7 +9613,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   text: "[\uBCF4\uC548 \uD1B5\uC81C\uC2E4]\n4F \uC18C\uC7A5\uC2E4 \uC804\uC2E4 \u2014
-    \uBE44\uC0C1 \uAC00\uC2A4 \uC0B4\uD3EC \uC7A5\uCE58.\n\uD574\uC81C: \uBC15\uC0AC \uCE74\uB4DC."
+    \uBE44\uC0C1 \uAC00\uC2A4 \uC0B4\uD3EC \uC7A5\uCE58.\n\uD574\uC81C: \uACE0\uC704 \uC5F0\uAD6C\uC6D0 \uCE74\uB4DC."
 --- !u!1 &598527031
 GameObject:
   m_ObjectHideFlags: 0
@@ -13779,7 +13779,7 @@ GameObject:
   - component: {fileID: 879250506}
   - component: {fileID: 879250507}
   m_Layer: 0
-  m_Name: "\uBC15\uC0AC \uC5F0\uAD6C\uC2E4"
+  m_Name: "\uACE0\uC704 \uC5F0\uAD6C\uC6D0\uC2E4"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13813,7 +13813,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   size: {x: 13, y: 18}
-  roomName: "\uBC15\uC0AC \uC5F0\uAD6C\uC2E4"
+  roomName: "\uACE0\uC704 \uC5F0\uAD6C\uC6D0\uC2E4"
   kind: wing
   allow: senior,director
   label: 1
@@ -25009,7 +25009,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 3F
   floorName: "\uC2E4\uD5D8\uB3D9"
-  sub: "\uB808\uC774\uC800 \uADF8\uB9AC\uB4DC\uC640 \uD658\uD48D\uAD6C, \uBC15\uC0AC\uB97C \uCC3E\uC544\uB77C"
+  sub: "\uB808\uC774\uC800 \uADF8\uB9AC\uB4DC\uC640 \uD658\uD48D\uAD6C, \uACE0\uC704 \uC5F0\uAD6C\uC6D0\uC744 \uCC3E\uC544\uB77C"
   lethal: 0
   dark: 0.6
   reinforce:
@@ -26353,7 +26353,7 @@ GameObject:
   - component: {fileID: 1616086112}
   - component: {fileID: 1616086113}
   m_Layer: 0
-  m_Name: "\uBC15\uC0AC \uD55C"
+  m_Name: "\uACE0\uC704 \uC5F0\uAD6C\uC6D0 \uD55C"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26396,7 +26396,7 @@ MonoBehaviour:
   npcId: f3s
   ch: senior
   pal: senior
-  label: "\uBC15\uC0AC \uD55C"
+  label: "\uACE0\uC704 \uC5F0\uAD6C\uC6D0 \uD55C"
   face: 0
 --- !u!1 &1620321747
 GameObject:

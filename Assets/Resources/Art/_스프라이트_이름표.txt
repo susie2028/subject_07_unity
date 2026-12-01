@@ -22,7 +22,7 @@ char_cleaner         늙은 청소부
 char_researcher      연구원
 char_researcher2     연구원 (두 번째 옷차림, NPC 전용)
 char_guard           경비원
-char_senior          박사
+char_senior          고위 연구원
 char_soldier         군인
 char_director        연구소장
 
@@ -100,5 +100,5 @@ walk_<종류>_<front|back|side>_0..N        걷기 8장 (팔다리 움직임). �
   예) stand_researcher_v2_front.png (지금: 연구원 v2 주황 머리, v3 금발 / 연구원2 v2 짙은 갈색)
 
 ※ 연구원들(researcher 갈색, _v2 주황, _v3 금발, researcher2 검은 머리, researcher2_v2 짙은 갈색)은 안경 없이 점눈,
-   박사(senior)만 안경 + 회색 머리. 모두 영상에서 뽑은 연구원 그림으로 만듦: python3 Tools/make_variant_walks.py
+   고위 연구원(senior)만 안경 + 회색 머리. 모두 영상에서 뽑은 연구원 그림으로 만듦: python3 Tools/make_variant_walks.py
    (원본은 Tools/art_src/researcher_frames, 연구원 영상을 다시 뽑았다면 --fresh)

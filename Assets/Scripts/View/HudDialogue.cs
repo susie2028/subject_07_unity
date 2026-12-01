@@ -1,6 +1,6 @@
 // 인게임 대화창: 아래쪽 보라 판넬(frame_panel) + 왼쪽 위 이름표(frame_tab) + 오른쪽 아래 ▼ 버튼(dlg_next)
 // 말하는 사람 그림(Art/Portrait/<이름>.png)은 대화창 위에 서 있고, 안 말하는 쪽은 어둡게.
-// 쓰는 법 (Game 코루틴에서):  yield return hud.Say("한 박사", "senior_1", -1, "대사");
+// 쓰는 법 (Game 코루틴에서):  yield return hud.Say("고위 연구원", "senior_1", -1, "대사");
 //   side: -1 왼쪽, 1 오른쪽, 0 그림 없음(혼잣말)
 // 넘기기: 아무 키/클릭 = 글자 다 보이기 → 다음 대사
 using System.Collections;
