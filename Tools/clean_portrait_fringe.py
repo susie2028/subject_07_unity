@@ -1,7 +1,7 @@
 # 대화창 인물 그림(Tools/art_src/portrait/*_src.png) 가장자리에 남은 분홍 배경색 지우기 → Assets/Resources/Art/Portrait
 #  - 투명한 곳과 맞닿은 분홍빛 픽셀을 투명하게 (몇 번 반복해서 두 겹짜리 테두리도)
 #  - 남은 가장자리 픽셀의 분홍 기운 빼기 (r·b 를 낮춤)
-#  - 연구원(researcher_*)은 왼쪽을 보게 좌우 반전
+#  - 연구원(researcher_*)·군인(soldier_*)은 왼쪽을 보게 좌우 반전 (대화창 오른쪽에 서는 쪽)
 # 실행: python3 Tools/clean_portrait_fringe.py
 import glob
 import os
@@ -59,7 +59,7 @@ def main():
         im = Image.fromarray(a)
         bb = Image.fromarray((a[..., 3] > 0).astype('uint8') * 255).getbbox()
         im = im.crop(bb)
-        if name.startswith('researcher_'):
+        if name.startswith('researcher_') or name.startswith('soldier_'):
             im = ImageOps.mirror(im)
         im.save(os.path.join(OUT, name))
         left = (pinkish(np.asarray(im)) & (np.asarray(im)[..., 3] > 0)).sum()

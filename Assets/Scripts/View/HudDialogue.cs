@@ -73,13 +73,20 @@ namespace Specimen07
             return im;
         }
 
+        // 그림 파일에서 왼쪽을 보고 있는 인물 (대화창 오른쪽에 서는 쪽으로 미리 뒤집어 둠). 반대쪽에 서면 다시 뒤집는다
+        static bool FacesLeft(string key) { return key.StartsWith("researcher") || key.StartsWith("soldier"); }
+        const float PORTRAIT_MAX_H = 300;   // 그림이 이보다 크면(소장 그림 등) 이 높이로 줄여서 다른 인물과 비슷한 크기로
+
         void SetPortrait(Image im, string key, bool speaking)
         {
             if (string.IsNullOrEmpty(key)) { im.enabled = false; return; }
             var sp = Art.TryLoad("Portrait/" + key);
             if (sp == null) { im.enabled = false; return; }
             im.sprite = sp; im.enabled = true;
-            im.rectTransform.sizeDelta = new Vector2(sp.rect.width, sp.rect.height) * PORTRAIT_SCALE;
+            float sc = PORTRAIT_SCALE * Mathf.Min(1, PORTRAIT_MAX_H / sp.rect.height);
+            im.rectTransform.sizeDelta = new Vector2(sp.rect.width, sp.rect.height) * sc;
+            bool leftSide = im == dlgPortL;
+            im.rectTransform.localScale = new Vector3(leftSide == FacesLeft(key) ? -1 : 1, 1, 1);   // 왼쪽 인물은 오른쪽을, 오른쪽 인물은 왼쪽을 보게
             im.color = speaking ? Color.white : DIM;
             im.transform.SetSiblingIndex(speaking ? 2 : 1);   // 말하는 쪽이 앞 (대화창보다는 뒤)
         }
