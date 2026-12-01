@@ -185,7 +185,7 @@ namespace Specimen07
                         new RouteWp[] { new RouteWp(6.5f, 28.5f, 1.8f, 180.0f), new RouteWp(6.5f, 16.5f, 1.0f, 0.0f), new RouteWp(16.5f, 16.5f, 0.8f, 0.0f), new RouteWp(40.5f, 16.5f, 0.6f, 0.0f), new RouteWp(49.5f, 16.5f, 2.0f, 0.0f), new RouteWp(40.5f, 16.5f, 0.6f, 143.0f), new RouteWp(24.5f, 28.5f, 1.5f, 90.0f), new RouteWp(13.5f, 27.5f, 0.6f, 172.0f) }),
                     new NpcDef("b1r3", "researcher", "researcher2", "격리실 B 연구원", 45.5f, 8.5f, 0.0f,
                         new RouteWp[] { new RouteWp(45.5f, 8.5f, 2.0f, 0.0f), new RouteWp(52.5f, 8.5f, 1.4f, -90.0f), new RouteWp(52.5f, 4.5f, 1.2f, 180.0f), new RouteWp(44.5f, 4.5f, 1.4f, 90.0f) }),
-                    new NpcDef("b1r4", "researcher", "researcher", "소독실 연구원", 5.5f, 17.5f, 0.0f,
+                    new NpcDef("b1c2", "cleaner", "cleaner", "청소부 송 씨", 5.5f, 17.5f, 0.0f,
                         new RouteWp[] { new RouteWp(5.5f, 17.5f, 2.2f, 0.0f), new RouteWp(9.5f, 14.5f, 1.4f, 90.0f), new RouteWp(3.5f, 14.5f, 1.4f, 90.0f) }),
                     new NpcDef("b1r5", "researcher", "researcher", "보관실 연구원", 31.5f, 3.5f, 0.0f,
                         new RouteWp[] { new RouteWp(31.5f, 3.5f, 2.0f, 0.0f), new RouteWp(38.5f, 8.5f, 1.6f, 180.0f), new RouteWp(31.5f, 8.5f, 1.2f, 90.0f) }),
@@ -616,7 +616,7 @@ namespace Specimen07
                     new FillDef('S', 65, 34, 1, 1) },
                 doors = new DoorDef[] { new DoorDef(38, 12, "sec", "보안 통제실"), new DoorDef(63, 12, "mil", "무기고"), new DoorDef(25, 27, "sec", "CCTV실") },
                 consoles = new ConsoleDef[] { new ConsoleDef(39, 1, "senior", "G4", false, "4F 가스 차단 장치") },
-                notices = new NoticeDef[] { new NoticeDef(35, 1, "[보안 통제실]\n4F 소장실 전실 — 비상 가스 살포 장치.\n해제: 고위 연구원 카드."), new NoticeDef(65, 13, "[무기고 반출 기록]\n옥상 헬기는 소장 전용.\n호출 콘솔은 소장 카드로만 인증됨."), new NoticeDef(55, 13, "[경보 수칙]\n경보 시 경비원 출동, 엘리베이터 자동 정지.\n표본 발견 시 즉시 포획할 것."), new NoticeDef(1, 27, "[물품 창고]\n카트 반납 시 벽 쪽에 붙여 둘 것.\n검문소 통과 시 카트는 검사 생략.") },
+                notices = new NoticeDef[] { new NoticeDef(35, 1, "[보안 통제실]\n4F 소장실 전실 — 비상 가스 살포 장치.\n해제: 박사 카드."), new NoticeDef(65, 13, "[무기고 반출 기록]\n옥상 헬기는 소장 전용.\n호출 콘솔은 소장 카드로만 인증됨."), new NoticeDef(55, 13, "[경보 수칙]\n경보 시 경비원 출동, 엘리베이터 자동 정지.\n표본 발견 시 즉시 포획할 것."), new NoticeDef(1, 27, "[물품 창고]\n카트 반납 시 벽 쪽에 붙여 둘 것.\n검문소 통과 시 카트는 검사 생략.") },
                 stairs = new StairsDef[0],
                 arriveStart = null, arriveStairs = null, arriveLift = new Vector2(2.5f, 18.5f),
                 lift = new Vector2Int[] { new Vector2Int(0,17), new Vector2Int(0,18), new Vector2Int(0,19) },
@@ -695,7 +695,7 @@ namespace Specimen07
             },
             new FloorDef {
                 id = "3F", name = "실험동", w = 72, h = 42, lethal = false, dark = 0.6f,
-                sub = "레이저 그리드와 환풍구, 고위 연구원을 찾아라",
+                sub = "레이저 그리드와 환풍구, 박사를 찾아라",
                 rooms = new RoomDef[] {
                     new RoomDef("엘리베이터 홀", 1, 1, 10, 10, "lift", null, true),
                     new RoomDef("화학 창고", 1, 12, 10, 29, "store", null, true),
