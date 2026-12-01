@@ -92,7 +92,7 @@ namespace Specimen07
         {
             { "clean",  new CardDef { id = "clean",  name = "청소", from = "늙은 청소부", color = Hex("#a9b4bb") } },
             { "lab",    new CardDef { id = "lab",    name = "연구", from = "연구원",      color = Hex("#7fb8e6") } },
-            { "sec",    new CardDef { id = "sec",    name = "보안", from = "경비원",      color = Hex("#f3b04a") } },
+            { "sec",    new CardDef { id = "sec",    name = "경비", from = "경비원",      color = Hex("#f3b04a") } },
             { "senior", new CardDef { id = "senior", name = "고위", from = "고위 연구원", color = Hex("#b48cf0") } },
             { "mil",    new CardDef { id = "mil",    name = "군",   from = "군인",        color = Hex("#86c46e") } },
             { "dir",    new CardDef { id = "dir",    name = "소장", from = "연구소장",    color = Hex("#ff5148") } },

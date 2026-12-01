@@ -228,7 +228,7 @@ namespace Specimen07
             EnterFloorVisual();
             bool first = !S.visited.Contains(id);
             if (first) S.visited.Add(id);
-            if (hud != null) hud.Banner(id, first ? G.def.sub : "체크포인트 저장됨");
+            if (hud != null) hud.Banner(id, first ? FloorSub() : "체크포인트 저장됨");
             SaveCheckpoint();
         }
 
@@ -1481,6 +1481,14 @@ namespace Specimen07
         }
 
         /* ================= HUD용 정보 ================= */
+        // 층에 처음 왔을 때 띄우는 설명. 1F 설명은 '연구원 권한'인데, 이미 연구 카드가 있으면 다음 목표(경비원)로
+        string FloorSub()
+        {
+            string sub = G.def.sub ?? "";
+            if (S.floorId == "1F" && S.cards.Contains("lab")) sub = sub.Replace("연구원의 권한", "경비원의 권한");
+            return sub;
+        }
+
         public string Objective()
         {
             Func<string, bool> has = c => S.cards.Contains(c);
@@ -1488,7 +1496,7 @@ namespace Specimen07
             if (has("dir")) return S.floorId == "5F" ? "<b>헬기 호출 콘솔</b>에서 소장 인증" : "엘리베이터로 <b>5F 옥상</b>";
             if (!has("clean")) return "<b>늙은 청소부</b>를 먹고 직원 출입문으로";
             if (!has("lab")) return "1F에서 <b>연구원</b>의 출입 권한을 빼앗아라";
-            if (!has("sec")) return "2F 보안동 — <b>경비원</b>의 보안 카드";
+            if (!has("sec")) return "2F 보안동 — <b>경비원</b>의 경비 카드";
             if (!has("senior")) return "3F 격리 윙의 <b>고위 연구원</b>" + (S.trapsOff.Contains("L3") ? "" : "\n레이저: B1 기계실 차단 또는 환풍구 우회");
             var need = new List<string>();
             if (!S.trapsOff.Contains("G4")) need.Add("2F 통제실에서 <b>가스 해제</b>");
