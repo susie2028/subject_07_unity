@@ -87,7 +87,6 @@ namespace Specimen07
                 row =>
                 {
                     resumeBtn = Btn(row, "계속하기", FLESH, Data.Hex("#170c24"), () => game.Resume(), 220, 60);
-                    Btn(row, "게임 방법", PANEL, FG, ShowHowTo, 180, 60);
                     Btn(row, "메인 화면", PANEL, FG, () => game.GoToMenu(), 200, 60);
                 });
             pausePanel = pauseUi.root;
@@ -122,6 +121,7 @@ namespace Specimen07
             t.rectTransform.anchorMin = Vector2.zero; t.rectTransform.anchorMax = Vector2.one; t.rectTransform.sizeDelta = new Vector2(-80, 0); t.rectTransform.anchoredPosition = new Vector2(0, 0);
             t.gameObject.SetActive(showText);
             if (own == null) SkinButton(b, im, t);   // 공통 버튼 모양
+            rt.gameObject.AddComponent<SelectStretch>();   // 메인 메뉴 버튼: 고르면 양옆으로 길어짐
             return b;
         }
 
@@ -132,7 +132,6 @@ namespace Specimen07
             titleSettingsUi = BuildSettingsPanel(parent, "Settings", () => game.showMini, v => { game.showMini = v; Settings.Minimap = v; },
                 row =>
                 {
-                    Btn(row, "게임 방법", PANEL, FG, ShowHowTo, 220, 60);
                     Btn(row, "닫기", PANEL, FG, () => settingsPanel.SetActive(false), 220, 60);
                 });
             settingsPanel = titleSettingsUi.root;

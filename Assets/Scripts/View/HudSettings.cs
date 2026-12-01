@@ -56,7 +56,6 @@ namespace Specimen07
 
             var btnRow = Row(card, "Buttons", 12);
             if (addButtons != null) addButtons(btnRow);
-            foreach (var bb in btnRow.GetComponentsInChildren<Button>(true)) bb.gameObject.AddComponent<SelectColorOnly>();   // 설정 창 버튼은 선택돼도 늘어나지 않고 색으로만
             sp.root.AddComponent<KeyNav>();
             sp.Refresh();
             return sp;

@@ -131,12 +131,12 @@ namespace Specimen07
         }
     }
 
-    // 이게 붙은 버튼은 선택돼도 늘어나지 않고 색으로만 표시 (설정 창 버튼)
-    public class SelectColorOnly : MonoBehaviour {}
+    // 이게 붙은 버튼만 선택되면 양옆으로 늘어난다 (메인 메뉴 버튼). 나머지(창 안 버튼)는 색으로만
+    public class SelectStretch : MonoBehaviour {}
 
     // 마우스를 올리면 그 버튼을 선택 상태로 (키보드 선택 표시와 하나로)
-    // 선택된 버튼은 메인 메뉴 버튼(SimpleMenuButton)처럼 양쪽으로 길어지고 글자가 연보라로.
-    // 레이아웃(엘리베이터 목록 등)이 버튼 크기를 정하므로, 버튼 대신 뒤에 같은 그림의 띠를 깔아서 늘린다
+    // 선택된 버튼은 글자가 연보라로, 바탕이 밝게. SelectStretch 가 붙은 메인 메뉴 버튼은 양옆으로 길어진다
+    // (레이아웃이 버튼 크기를 정하므로, 버튼 대신 뒤에 같은 그림의 띠를 깔아서 늘린다)
     public class HoverSelect : MonoBehaviour, IPointerEnterHandler, ISelectHandler, IDeselectHandler
     {
         const float EXTRA = 80, SPEED = 14;   // SimpleMenuButton 의 hoverExtra, speed 와 같게
@@ -155,7 +155,7 @@ namespace Specimen07
             label = GetComponentInChildren<Text>();
             if (baseImg == null || baseImg.sprite == null) { skip = true; return; }
             baseAlpha = baseImg.color.a;
-            colorOnly = GetComponent<SelectColorOnly>() != null;   // 늘어나지 않고 글자색·밝기로만
+            colorOnly = GetComponent<SelectStretch>() == null;   // 창 안 버튼은 늘어나지 않고 글자색·밝기로만
             if (colorOnly) return;
             var rt = new GameObject("SelectBand", typeof(RectTransform)).GetComponent<RectTransform>();
             rt.SetParent(transform, false); rt.SetSiblingIndex(0);   // 글자 뒤
