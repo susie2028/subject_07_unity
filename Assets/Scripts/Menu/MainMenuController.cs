@@ -82,6 +82,25 @@ namespace Specimen07
             }
             RefreshSettings();
             SetupKeyboard();
+            var bg = GameObject.Find("Background");
+            if (bg != null) BuildLabBackground(bg.transform);
+        }
+
+        // 메인 화면 배경: 실험실 수조 움짤 (Art/Menu/lab_N, 초당 12장 — Tools/make_menu_bg.py). Background 아래 "Lab" 으로 한 번 만든다.
+        // 에디터(MainMenuStyle)가 씬을 열 때 만들어 저장하므로 씬 화면에서도 보이고, 혹시 없으면 실행할 때 만든다.
+        public const string LAB = "Lab";
+        public static GameObject BuildLabBackground(Transform bg)
+        {
+            if (bg == null || bg.Find(LAB) != null) return null;
+            var frames = new System.Collections.Generic.List<Sprite>();
+            for (int i = 0; ; i++) { var s = Resources.Load<Sprite>("Art/Menu/lab_" + i); if (s == null) break; frames.Add(s); }
+            if (frames.Count == 0) return null;
+            var go = new GameObject(LAB, typeof(RectTransform));
+            var rt = (RectTransform)go.transform; rt.SetParent(bg, false); rt.SetSiblingIndex(0);
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            var im = go.AddComponent<Image>(); im.sprite = frames[0]; im.raycastTarget = false;
+            var anim = go.AddComponent<FrameAnim>(); anim.frames = frames.ToArray(); anim.fps = 12;
+            return go;
         }
 
         // 설정 창: 게임 안 설정(Esc)과 같은 창을 코드로 만든다 (씬에 있던 예전 설정 창은 안 씀)

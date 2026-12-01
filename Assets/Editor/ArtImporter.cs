@@ -26,7 +26,7 @@ namespace Specimen07.EditorTools
             // UI 틀(9-slice): 늘려도 테두리가 안 깨지게 테두리 두께를 넣어 둔다 (Tools/make_ui_frames.py)
             // 튜토리얼 카드 움짤(녹화 영상을 줄인 그림)은 부드럽게
             if (System.IO.Path.GetFileName(p).StartsWith("tut_") || System.IO.Path.GetFileName(p) == "vignette.png") ti.filterMode = FilterMode.Bilinear;
-            if (p.Replace("\\", "/").Contains("/Art/Story/")) { ti.filterMode = FilterMode.Bilinear; ti.maxTextureSize = 2048; }   // 스토리 컷씬 그림: 화면 크기에 따라 늘어나므로 부드럽게
+            if (p.Replace("\\", "/").Contains("/Art/Story/") || p.Replace("\\", "/").Contains("/Art/Menu/")) { ti.filterMode = FilterMode.Bilinear; ti.maxTextureSize = 2048; }   // 스토리 컷씬 그림: 화면 크기에 따라 늘어나므로 부드럽게
             Vector4 b;
             if (UiBorders.TryGetValue(System.IO.Path.GetFileNameWithoutExtension(p), out b))
             {
