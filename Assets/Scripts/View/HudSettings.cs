@@ -26,7 +26,9 @@ namespace Specimen07
             {
                 bool on = getMini != null && getMini();
                 miniLabel.text = on ? "켜짐" : "꺼짐";
-                miniLabel.color = on ? Data.Hex("#d9c4ff") : Data.Hex("#8f8a9e");
+                var c = on ? Data.Hex("#d9c4ff") : Data.Hex("#8f8a9e");
+                var hs = miniLabel.GetComponentInParent<HoverSelect>();
+                if (hs != null) hs.SetLabelColor(c); else miniLabel.color = c;
             }
         }
 
@@ -40,7 +42,7 @@ namespace Specimen07
 
     public partial class Hud
     {
-        const float SET_LABEL_W = 200, SET_BAR_W = 230, SET_VALUE_W = 96;
+        const float SET_LABEL_W = 200, SET_BAR_W = 230, SET_VALUE_W = 96, SET_TOGGLE_W = 140;
 
         public static SettingsPanel BuildSettingsPanel(Transform parent, string name, System.Func<bool> getMini, System.Action<bool> setMini, System.Action<RectTransform> addButtons)
         {
@@ -50,12 +52,14 @@ namespace Specimen07
             sp.musicValue = VolumeLine(card, "배경음악", () => Settings.MusicVolume, v => { Settings.MusicVolume = v; sp.Refresh(); }, out sp.musicBar);
             sp.sfxValue = VolumeLine(card, "효과음", () => Settings.SfxVolume, v => { Settings.SfxVolume = v; sp.Refresh(); }, out sp.sfxBar);
 
-            // 미니맵: 토글 버튼 (바와 같은 너비)
+            // 미니맵: 토글 버튼. 오른쪽 끝을 위 줄들의 % 칸 오른쪽 끝에 맞춤
             var row = Row(card, "Row_미니맵", 16);
             var l = Txt(row, "L", "미니맵", 26, FG); Fixed(l, SET_LABEL_W, 56);
-            var b = Btn(row, "켜짐", PANEL, FG, () => { if (setMini != null) setMini(!(getMini != null && getMini())); sp.Refresh(); }, SET_BAR_W, 52);
+            float rowW = SET_LABEL_W + 16 + SET_BAR_W + 16 + SET_VALUE_W;
+            var pad = R(row, "Pad", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(10, 10));
+            Fixed(pad, rowW - SET_LABEL_W - 16 - SET_TOGGLE_W - 16, 10);
+            var b = Btn(row, "켜짐", PANEL, FG, () => { if (setMini != null) setMini(!(getMini != null && getMini())); sp.Refresh(); }, SET_TOGGLE_W, 52);
             sp.miniLabel = b.GetComponentInChildren<Text>();
-            var pad = R(row, "Pad", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(SET_VALUE_W, 10)); Fixed(pad, SET_VALUE_W, 10);
 
             var btnRow = Row(card, "Buttons", 12);
             if (addButtons != null) addButtons(btnRow);
