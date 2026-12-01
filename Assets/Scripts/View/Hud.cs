@@ -449,6 +449,8 @@ namespace Specimen07
             var p = game.S.player;
             SetFill(hpFill, p.hp / Cfg.hpMax); SetFill(stFill, p.stamina / Cfg.staminaMax);
             stFill.GetComponent<Image>().color = p.winded ? new Color(0.6f, 0.6f, 0.65f) : Color.white;   // 지쳐서 못 뛸 때 회색
+            bool healing = p.hp < Cfg.hpMax && p.hurtT > Cfg.hpRegenDelay;   // 회복 중엔 체력 바가 은은하게 깜빡
+            hpFill.GetComponent<Image>().color = healing ? Color.Lerp(Color.white, new Color(1f, 0.8f, 0.85f), 0.5f + 0.5f * Mathf.Sin(Time.time * 4)) : Color.white;
             hurtA = Mathf.Max(0, hurtA - dt * 1.2f);
             float low = p.hp < Cfg.hpMax * 0.35f ? 0.08f + 0.05f * Mathf.Sin(Time.time * 6) : 0;   // 체력이 낮으면 화면이 붉게 숨쉰다
             hurt.color = new Color(hurt.color.r, hurt.color.g, hurt.color.b, Mathf.Max(hurtA, low));
