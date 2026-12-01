@@ -519,6 +519,20 @@ namespace Specimen07
             Later(0.9f, () => { Toast(Data.Cards[top].name + " 카드 획득"); Snd("card"); });
         }
 
+        // 먹을 수 있는 거리 안에 기절해 있는 사람 (가장 가까운)
+        Npc NearStunned(out float dist)
+        {
+            var p = S.player; Npc best = null; dist = Cfg.eatRange;
+            foreach (var n in Fl.npcs)
+            {
+                if (!n.alive || !n.Stunned) continue;
+                float d = U.Dist(p.x, p.y, n.x, n.y);
+                if (d < dist) { dist = d; best = n; }
+            }
+            return best;
+        }
+        const string WAIT_WAKE = "깨어날 때까지 기다려야 해";
+
         public EatTarget NearestEdible()
         {
             var p = S.player;
@@ -531,7 +545,7 @@ namespace Specimen07
             }
             foreach (var n in Fl.npcs)
             {
-                if (!n.alive || n.lockT > 0 || n.frozen) continue;
+                if (!n.alive || n.lockT > 0 || n.frozen || n.Stunned) continue;   // 기절한 사람은 깨어날 때까지 못 먹음
                 float d = U.Dist(p.x, p.y, n.x, n.y);
                 if (d < bd) { bd = d; best = new EatTarget { isNpc = true, npc = n, form = n.ch }; }
             }
@@ -665,6 +679,8 @@ namespace Specimen07
                 return;
             }
             var t = NearestEdible();
+            float sd; var sn = NearStunned(out sd);
+            if (sn != null && (t == null || sd < U.Dist(p.x, p.y, t.X, t.Y))) { Snd("deny"); Toast(WAIT_WAKE); return; }   // 기절한 사람 앞에서 E
             if (t == null) return;
             if (p.eatCd > 0) { Snd("deny"); Toast("아직 소화 중… " + Mathf.CeilToInt(p.eatCd) + "초"); return; }
             if (t.isNpc && p.npcCd > 0) { Snd("deny"); Toast("사람은 아직 못 먹어… " + Mathf.CeilToInt(p.npcCd) + "초"); return; }
@@ -1583,6 +1599,8 @@ namespace Specimen07
             }
             if (lift) return S.alarm != null ? "" : "[E] 엘리베이터";
             if (notice != null) { note = true; return notice.text; }
+            float sd = 0; var sn = p.eating == null ? NearStunned(out sd) : null;
+            if (sn != null && (tgt == null || sd < U.Dist(p.x, p.y, tgt.X, tgt.Y))) return WAIT_WAKE;   // 기절한 사람이 더 가까우면
             if (tgt != null)
                 return p.eatCd > 0 ? Mathf.CeilToInt(p.eatCd) + "초 뒤 먹기" :
                        tgt.isNpc && p.npcCd > 0 ? Mathf.CeilToInt(p.npcCd) + "초 뒤 먹기" :
