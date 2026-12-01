@@ -41,8 +41,9 @@ namespace Specimen07
         };
 
         // 위치: 주인공 수조 기준 (칸)
-        static readonly Vector2 SENIOR_STAND = new Vector2(1.9f, 1.5f);   // 수조 오른쪽 아래
-        static readonly Vector2 JUNIOR_STAND = new Vector2(-1.9f, 1.5f);  // 수조 왼쪽 아래
+        // 대화창과 같은 쪽에 서게: 고위 연구원 = 왼쪽, 연구원 = 오른쪽
+        static readonly Vector2 SENIOR_STAND = new Vector2(-1.9f, 1.5f);  // 수조 왼쪽 아래
+        static readonly Vector2 JUNIOR_STAND = new Vector2(1.9f, 1.5f);   // 수조 오른쪽 아래
         static readonly Vector2 ENTRY = new Vector2(0.5f, 8f);            // 걸어 들어오고 나가는 곳 (이 근처 걸을 수 있는 칸)
 
         Coroutine openingCo, opWalk;
