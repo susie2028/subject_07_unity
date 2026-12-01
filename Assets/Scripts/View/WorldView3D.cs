@@ -366,7 +366,8 @@ namespace Specimen07
             }
             BuildDirectorProps(salt);
             if (g.def.pad.HasValue) { var p = g.def.pad.Value; var spr = Art.Get("helipad"); Top(TexMat(spr, true), p.x, p.y, p.x + p.w, p.y + p.h, 0.012f, UV(spr)); }
-            if (g.def.tank.HasValue) { var t = g.def.tank.Value; var spr = Art.Get("tank_broken"); Top(TexMat(spr, true), t.x - 2, t.y - 2, t.x + 2, t.y + 2, 0.014f, UV(spr)); }
+            if (g.def.tank.HasValue && game.mode != Mode.Opening) { var t = g.def.tank.Value;   // 깨진 수조 자국: 오프닝(깨지기 전)엔 없음
+                var spr = Art.Get("tank_broken"); Top(TexMat(spr, true), t.x - 2, t.y - 2, t.x + 2, t.y + 2, 0.014f, UV(spr)); }
             Flush(floorRoot);
 
             // 바닥 글씨

@@ -57,8 +57,8 @@ namespace Specimen07
             lastVia = "start";
             runInSession = true; pausedFromPlay = false;
             NewGame();
+            mode = Mode.Opening;   // 먼저 바꿔 둬야 바닥에 깨진 수조 자국이 안 그려짐
             EnterFloorVisual();
-            mode = Mode.Opening;
             if (view != null) view.SetSealedTank(true);
             if (openingCo != null) StopCoroutine(openingCo);
             openingCo = StartCoroutine(OpeningCo());
@@ -190,6 +190,7 @@ namespace Specimen07
             if (hud != null) hud.Flash();
             SaveCheckpoint();
             BeginPlay();
+            if (view != null) view.BuildFloor(G);   // 이제 바닥에 유리 파편(깨진 수조 자국)이 보이게
             Later(0.9f, () => { if (mode == Mode.Play && S.floorId == "B1") if (hud != null) hud.Banner("B1", G.def.sub); });
             var st = TankPos;
             for (int i = 0; i < 26; i++) SpawnParticle(st.x, st.y, i % 3 != 0 ? Data.Hex("#9fd8d6") : Data.Hex("#a47be6"), U.Rand(2, 6), U.Rand(0.5f, 1.1f), U.Rand(1.5f, 3.5f));
