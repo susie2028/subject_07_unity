@@ -132,9 +132,32 @@ namespace Specimen07
     }
 
     // 마우스를 올리면 그 버튼을 선택 상태로 (키보드 선택 표시와 하나로)
+    // 선택된 버튼은 메인 메뉴 버튼(SimpleMenuButton)처럼 양쪽으로 길어지고 글자가 연보라로.
+    // 레이아웃(엘리베이터 목록 등)이 버튼 크기를 정하므로, 버튼 대신 뒤에 같은 그림의 띠를 깔아서 늘린다
     public class HoverSelect : MonoBehaviour, IPointerEnterHandler, ISelectHandler, IDeselectHandler
     {
-        const float SEL_SCALE = 1.06f;   // 선택된 버튼은 살짝 커진다 (색은 버튼의 selectedColor)
+        const float EXTRA = 80, SPEED = 14;   // SimpleMenuButton 의 hoverExtra, speed 와 같게
+        static readonly Color TEXT_HOVER = new Color(0.82f, 0.70f, 1f, 1f);
+
+        bool on; float k;
+        Image baseImg, band; Text label; Color labelColor; bool skip, ready;
+
+        void Setup()
+        {
+            if (ready) return;
+            ready = true;
+            skip = GetComponent<SimpleMenuButton>() != null || GetComponent<Slider>() != null;   // 메인 메뉴 띠 버튼은 스스로 늘어남
+            if (skip) return;
+            baseImg = GetComponent<Image>();
+            label = GetComponentInChildren<Text>();
+            if (baseImg == null || baseImg.sprite == null) { skip = true; return; }
+            var rt = new GameObject("SelectBand", typeof(RectTransform)).GetComponent<RectTransform>();
+            rt.SetParent(transform, false); rt.SetSiblingIndex(0);   // 글자 뒤
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
+            band = rt.gameObject.AddComponent<Image>();
+            band.sprite = baseImg.sprite; band.type = baseImg.type; band.pixelsPerUnitMultiplier = baseImg.pixelsPerUnitMultiplier;
+            band.color = Color.white; band.raycastTarget = false; band.enabled = false;
+        }
 
         public void OnPointerEnter(PointerEventData e)
         {
@@ -142,9 +165,36 @@ namespace Specimen07
             if (s != null && s.interactable && EventSystem.current != null) EventSystem.current.SetSelectedGameObject(gameObject);
         }
 
-        bool Skip { get { return GetComponent<SimpleMenuButton>() != null || GetComponent<Slider>() != null; } }   // 메인 메뉴 띠 버튼은 스스로 늘어남
-        public void OnSelect(BaseEventData e) { if (!Skip) transform.localScale = Vector3.one * SEL_SCALE; }
-        public void OnDeselect(BaseEventData e) { transform.localScale = Vector3.one; }
-        void OnDisable() { transform.localScale = Vector3.one; }
+        public void OnSelect(BaseEventData e) { Setup(); if (skip) return; on = true; if (label != null) labelColor = label.color; }
+        public void OnDeselect(BaseEventData e) { on = false; }
+
+        // 글자색을 코드에서 바꾸는 버튼(미니맵 켜짐/꺼짐)은 이걸로: 선택이 풀리면 이 색으로 돌아감
+        public void SetLabelColor(Color c)
+        {
+            labelColor = c;
+            if (label == null) label = GetComponentInChildren<Text>();
+            if (label != null && !on && k <= 0) label.color = c;
+        }
+
+        void Update()
+        {
+            if (skip || band == null) return;
+            if (!on && k <= 0) return;
+            k = Mathf.MoveTowards(k, on ? 1 : 0, Time.unscaledDeltaTime * SPEED);
+            float ease = 1 - (1 - k) * (1 - k);
+            float x = EXTRA / 2 * ease;
+            band.rectTransform.offsetMin = new Vector2(-x, 0); band.rectTransform.offsetMax = new Vector2(x, 0);
+            band.enabled = k > 0.001f;
+            if (baseImg != null) baseImg.enabled = !band.enabled;   // 늘어나는 동안은 띠가 버튼 대신
+            if (label != null) label.color = on ? Color.Lerp(labelColor, TEXT_HOVER, ease) : (k <= 0 ? labelColor : Color.Lerp(labelColor, TEXT_HOVER, ease));
+        }
+
+        void OnDisable()
+        {
+            on = false; k = 0;
+            if (band != null) band.enabled = false;
+            if (baseImg != null) baseImg.enabled = true;
+            if (label != null && ready && !skip && labelColor.a > 0) label.color = labelColor;
+        }
     }
 }
