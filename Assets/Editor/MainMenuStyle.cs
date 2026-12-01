@@ -85,6 +85,13 @@ namespace Specimen07.EditorTools
                 }
             }
             changed |= RemoveWater();
+            // 실험실 수조 움짤 배경 (MainMenuController.BuildLabBackground)
+            var bgo = GameObject.Find("Background");
+            if (bgo != null)
+            {
+                var lab = MainMenuController.BuildLabBackground(bgo.transform);
+                if (lab != null) { Undo.RegisterCreatedObjectUndo(lab, "메인 배경"); changed = true; }
+            }
             if (changed) { EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); Debug.Log("[표본07] 메인 메뉴 버튼 모양을 씬에 입혔어요"); }
         }
     }
