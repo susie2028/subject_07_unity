@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Specimen07
 {
-    public enum Mode { Title, Intro, Play, Lift, Dying, Over, Clear, Pause, Tutorial, Opening }
+    public enum Mode { Title, Intro, Play, Lift, Dying, Over, Clear, Pause, Tutorial, Opening, Finale }
 
     public partial class Game : MonoBehaviour
     {
@@ -72,6 +72,7 @@ namespace Specimen07
         void NewGame()
         {
             S = new GameState();
+            PlayerBoarded = false; HeliLift = 0;
             foreach (var id in Data.FloorOrder) S.floors[id] = FloorState.New(FloorGeo.All[id]);
             G = FloorGeo.All["B1"];
             var st = G.def.Arrive("start");
@@ -312,13 +313,13 @@ namespace Specimen07
             if (hud != null) hud.ShowOver();
         }
 
-        void WinGame()
+        void WinGame(bool ateSoldier = false)
         {
             mode = Mode.Clear;
             SaveFile.Delete();
             runInSession = false; checkpoint = null;
             Snd("win");
-            if (hud != null) hud.ShowEnding();   // 엔딩 컷씬 → 결과 카드 (HudStory.cs)
+            if (hud != null) hud.ShowEnding(ateSoldier);   // 엔딩 컷씬 → 결과 카드 (HudStory.cs)
         }
 
         /* ================= 타일 판정 ================= */
@@ -685,7 +686,8 @@ namespace Specimen07
                 p.face = Mathf.Atan2(tg.Y - p.y, tg.X - p.x);
                 if (p.eating.t >= Cfg.eatTime)
                 {
-                    DropSource();   // 이미 뭔가로 변신해 있었다면 그 주인은 지금 자리에 뱉어낸다
+                    // 이미 뭔가로 변신해 있었다면 그 주인을 뱉어낸다. 바로 발밑에 두면 새 모습에 가려 사라진 것처럼 보여서, 먹는 쪽 반대편 옆자리에
+                    if (p.srcKind != 0) DropSource(SpitSpot(p.x - tg.X, p.y - tg.Y));
                     p.srcFloor = S.floorId;
                     if (tg.isNpc)
                     {
@@ -787,7 +789,7 @@ namespace Specimen07
                 var st = G.def.stairs.FirstOrDefault(s => tx >= s.x && tx < s.x + s.w && ty >= s.y && ty < s.y + s.h);
                 if (st != null) { GoFloor(st.to, "stairs"); return; }
             }
-            if (ch == 'H' && S.heli != null && S.heli.arrived) WinGame();
+            if (ch == 'H' && S.heli != null && S.heli.arrived && mode == Mode.Play) StartFinale();   // 헬리패드: 군인과 대화 → 헬기 탑승 (GameFinale.cs)
         }
 
         /* ===== 변신 풀기 (시간이 다 되거나 Q) — 먹었던 것을 지금 자리에 뱉어낸다 ===== */
@@ -804,9 +806,28 @@ namespace Specimen07
         }
         static readonly string[] WakeLines = { "으으… 머리야…", "어… 내가 왜 바닥에…", "뭐, 뭐였지 방금…", "꿈인가…" };
         bool Held(Npc n) { var p = S.player; return p.srcKind == 1 && !n.alive && n.id == p.srcId; }
-        void DropSource()
+        // 주인공 옆의 빈자리 (ax,ay 방향 우선, 안 되면 주변을 돌며). 없으면 주인공 자리
+        Vector2 SpitSpot(float ax, float ay)
+        {
+            var p = S.player;
+            float a0 = (ax * ax + ay * ay) > 1e-4f ? Mathf.Atan2(ay, ax) : p.face + Mathf.PI;
+            float[] turns = { 0, 45, -45, 90, -90, 135, -135, 180 };
+            foreach (float d in new[] { 1.05f, 0.75f })
+                foreach (float t in turns)
+                {
+                    float a = a0 + t * Mathf.Deg2Rad, x = p.x + Mathf.Cos(a) * d, y = p.y + Mathf.Sin(a) * d;
+                    char c = TileAt(U.Floor(x), U.Floor(y));
+                    if (c == 'D' || c == 'v' || BoxSolidAny(x, y, 0.3f)) continue;
+                    return new Vector2(x, y);
+                }
+            return new Vector2(p.x, p.y);
+        }
+
+        void DropSource() { DropSource(null); }
+        void DropSource(Vector2? at)
         {
             var p = S.player; int k = p.srcKind; p.srcKind = 0;
+            float dx = at.HasValue ? at.Value.x : p.x, dy = at.HasValue ? at.Value.y : p.y;   // 뱉는 자리
             FloorState F;
             if (k == 0 || p.srcFloor == null || !S.floors.TryGetValue(p.srcFloor, out F)) return;
             bool here = p.srcFloor == S.floorId;
@@ -825,15 +846,15 @@ namespace Specimen07
                     if (Fl.npcs.Any(q => q != n && q.id == n.id)) n.id = n.id + "_" + S.floorId;
                 }
                 // 기절해서 그 자리에 널브러진다. 잠시 뒤 일어나 다시 순찰
-                n.x = p.x; n.y = p.y; n.stunT = Cfg.stunTime; n.stunYaw = (U.Rand(0f, 1f) < 0.5f ? -1 : 1) * U.Rand(68f, 96f);   // 림월드처럼 옆으로 비스듬히 쓰러짐
+                n.x = dx; n.y = dy; n.stunT = Cfg.stunTime; n.stunYaw = (U.Rand(0f, 1f) < 0.5f ? -1 : 1) * U.Rand(68f, 96f);   // 림월드처럼 옆으로 비스듬히 쓰러짐
                 Say(n, "@_@", 1.4f);
             }
             else if (k == 2)
             {
                 if (p.srcIdx < 0 || p.srcIdx >= F.objects.Count) return;
                 var o = F.objects[p.srcIdx];
-                if (here) { o.alive = true; o.respawnT = 0; o.x = p.x; o.y = p.y; }
-                else Fl.objects.Add(new WorldObj { form = o.form, x = p.x, y = p.y, rot = o.rot });   // 원래 층의 것은 사라진 채로, 지금 자리에 놓인다
+                if (here) { o.alive = true; o.respawnT = 0; o.x = dx; o.y = dy; }
+                else Fl.objects.Add(new WorldObj { form = o.form, x = dx, y = dy, rot = o.rot });   // 원래 층의 것은 사라진 채로, 지금 자리에 놓인다
             }
             else if (k == 3)
             {
@@ -841,7 +862,7 @@ namespace Specimen07
                 if (t == null) return;
                 string form;
                 if (here && Data.TileForms.TryGetValue(t.ch, out form))
-                    F.objects.Add(new WorldObj { form = form, x = p.x, y = p.y });   // 가구를 옮긴 셈: 원래 칸은 빈 채로, 지금 자리에 놓인다
+                    F.objects.Add(new WorldObj { form = form, x = dx, y = dy });   // 가구를 옮긴 셈: 원래 칸은 빈 채로, 지금 자리에 놓인다
                 else t.respawnT = Cfg.respawn;
             }
         }
@@ -1257,7 +1278,7 @@ namespace Specimen07
                 if (mode == Mode.Title) sfx.SetMusic("bgm_main_menu");
                 else if (mode == Mode.Intro) sfx.SetMusic("bgm_main_menu", 0.7f);   // 스토리 컷씬: 메인 메뉴 음악을 조금 작게
                 else if (mode == Mode.Clear) sfx.SetMusic("bgm_main_menu", 0.7f);   // 엔딩: 메인 메뉴 음악
-                else if (mode == Mode.Opening) sfx.SetMusic("bgm_play", 0.5f);
+                else if (mode == Mode.Opening || mode == Mode.Finale) sfx.SetMusic("bgm_play", 0.5f);
                 else sfx.SetMusic("bgm_play", mode == Mode.Pause || mode == Mode.Over ? 0.4f : 1f);
                 sfx.SetRotor(RotorLevel());
             }
@@ -1267,8 +1288,8 @@ namespace Specimen07
         float RotorLevel()
         {
             if (S.heli == null || mode == Mode.Title || mode == Mode.Intro || mode == Mode.Over) return 0;
-            float k = S.heli.arrived ? 1f : Mathf.Lerp(0.12f, 0.85f, 1 - Mathf.Clamp01(S.heli.t / Cfg.heliTime));
-            if (!G.def.pad.HasValue) k *= 0.3f;
+            float k = S.heli.arrived ? 1f : Mathf.Lerp(0.35f, 0.9f, 1 - Mathf.Clamp01(S.heli.t / Cfg.heliTime));
+            if (!G.def.pad.HasValue) k *= 0.45f;
             if (mode == Mode.Pause) k *= 0.4f;
             if (mode == Mode.Clear) k *= 0.6f;   // 엔딩 컷씬 동안은 음악 뒤로 은은하게
             return k;
@@ -1276,13 +1297,14 @@ namespace Specimen07
 
         void HandleKeys()
         {
+            if (UiSound.ClickFrame == Time.frameCount) return;   // 이번 프레임에 Space/Enter 로 버튼을 눌렀으면 게임 조작으로 또 쓰지 않음
             if (mode == Mode.Intro) { if (Inp.Down(KeyCode.Escape)) { if (hud != null) hud.StoryInput(true); else FinishIntro(); } else if (Inp.AnyDown()) { if (hud != null) hud.StoryInput(false); else FinishIntro(); } return; }   // 스토리 컷씬: 아무 키 = 넘기기, Esc = 건너뛰기
+            if (mode == Mode.Finale) { if (Inp.Down(KeyCode.Escape)) SkipFinale(); else if (Inp.AnyDown() && hud != null) hud.DialogueInput(); return; }   // 엔딩 대화
             if (mode == Mode.Opening) { if (Inp.Down(KeyCode.Escape)) SkipOpening(); else if (Inp.AnyDown() && hud != null) hud.DialogueInput(); return; }   // 오프닝: 아무 키 = 다음 대사, Esc = 건너뛰기
             if (mode == Mode.Title)
             {
                 if (hud == null) return;
                 if (hud.MenuPanelOpen) { if (Inp.Down(KeyCode.Escape)) hud.CloseMenuPanels(); return; }
-                if (Inp.Down(KeyCode.Return)) { if (HasSave()) Continue(); else StartGame(); }
                 return;
             }
             if (mode == Mode.Tutorial)
@@ -1297,9 +1319,9 @@ namespace Specimen07
                 return;
             }
             if (mode == Mode.Pause) { if (Inp.Down(KeyCode.Escape)) { if (hud != null && hud.HowToOpen) hud.CloseHowTo(); else Resume(); } return; }
-            if (mode == Mode.Over) { if (Inp.Down(KeyCode.R) || Inp.Down(KeyCode.Return) || Inp.Down(KeyCode.Space)) Retry(); else if (Inp.Down(KeyCode.Escape)) GoToMenu(); return; }
+            if (mode == Mode.Over) { if (Inp.Down(KeyCode.R)) Retry(); else if (Inp.Down(KeyCode.Escape)) GoToMenu(); return; }   // Space/Enter 는 고른 버튼을 누름 (KeyNav)
             if (mode == Mode.Clear && hud != null && hud.StoryPlaying) { if (Inp.Down(KeyCode.Escape)) hud.StoryInput(true); else if (Inp.AnyDown()) hud.StoryInput(false); return; }   // 엔딩 컷씬
-            if (mode == Mode.Clear) { if (Inp.Down(KeyCode.Return)) NewRun(); else if (Inp.Down(KeyCode.Escape)) GoToMenu(); return; }
+            if (mode == Mode.Clear) { if (Inp.Down(KeyCode.Escape)) GoToMenu(); return; }
             if (mode == Mode.Play)
             {
                 if (Inp.Down(KeyCode.R)) { Retry(); return; }
@@ -1313,7 +1335,7 @@ namespace Specimen07
         void Tick(float dt)
         {
             S.time += dt;
-            if (mode == Mode.Opening) { visValid = false; foreach (var n in Fl.npcs.ToArray()) UpdateNPC(n, dt); UpdateDoors(dt); UpdateFx(dt); UpdateCamera(dt); return; }
+            if (mode == Mode.Opening || mode == Mode.Finale) { visValid = false; foreach (var n in Fl.npcs.ToArray()) UpdateNPC(n, dt); UpdateDoors(dt); UpdateFx(dt); UpdateCamera(dt); return; }
             if (mode == Mode.Title || mode == Mode.Intro) { visValid = false; foreach (var n in Fl.npcs.ToArray()) UpdateNPC(n, dt); UpdateDoors(dt); return; }
             if (mode == Mode.Dying)
             {

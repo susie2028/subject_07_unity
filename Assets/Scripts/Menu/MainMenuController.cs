@@ -81,6 +81,35 @@ namespace Specimen07
                 if (label != null && !has && continueButton.GetComponent<SimpleMenuButton>() == null) label.color = disabledTextColor;
             }
             RefreshSettings();
+            SetupKeyboard();
+        }
+
+        // 설정 창: 게임 안 설정(Esc)과 같은 창을 코드로 만든다 (씬에 있던 예전 설정 창은 안 씀)
+        SettingsPanel unified;
+        SettingsPanel Unified()
+        {
+            if (unified != null) return unified;
+            Transform parent = settingsPanel != null ? settingsPanel.transform.parent : null;
+            if (parent == null) { var cv = FindFirstObjectByType<Canvas>(); if (cv != null) parent = cv.transform; }
+            if (parent == null) return null;
+            unified = Hud.BuildSettingsPanel(parent, "Settings_Unified", () => Settings.Minimap, v => Settings.Minimap = v,
+                row => Hud.PanelButton(row, "닫기", OnCloseSettings));
+            return unified;
+        }
+
+        // 키보드로 메인 버튼 고르기 (위/아래 + Space/Enter). 이어하기가 있으면 처음엔 이어하기
+        void SetupKeyboard()
+        {
+            var any = newGameButton != null ? newGameButton : continueButton;
+            if (any != null)
+            {
+                var host = any.transform.parent.gameObject;
+                var nav = host.GetComponent<KeyNav>();
+                if (nav == null) nav = host.AddComponent<KeyNav>();
+                nav.first = continueButton != null && continueButton.interactable ? continueButton : newGameButton;
+                nav.Refresh();
+            }
+            if (confirmPanel != null && confirmPanel.GetComponent<KeyNav>() == null) confirmPanel.AddComponent<KeyNav>();
         }
 
         void Update()
@@ -95,6 +124,7 @@ namespace Specimen07
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (settingsPanel != null) settingsPanel.SetActive(false);
+                if (unified != null) unified.root.SetActive(false);
                 if (confirmPanel != null) confirmPanel.SetActive(false);
             }
         }
@@ -123,12 +153,12 @@ namespace Specimen07
 
         public void OnSettings()
         {
-            if (settingsPanel == null) return;
-            RefreshSettings();
-            settingsPanel.SetActive(true);
-            settingsPanel.transform.SetAsLastSibling();
+            var u = Unified();
+            if (u == null) return;
+            if (settingsPanel != null) settingsPanel.SetActive(false);
+            u.Open();
         }
-        public void OnCloseSettings() { if (settingsPanel != null) settingsPanel.SetActive(false); }
+        public void OnCloseSettings() { if (settingsPanel != null) settingsPanel.SetActive(false); if (unified != null) unified.root.SetActive(false); }
 
         public void OnQuit()
         {

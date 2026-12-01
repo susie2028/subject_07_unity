@@ -15,7 +15,7 @@ namespace Specimen07
         float rotorLevel, rotorCur;
         string musicName; float musicLevel, musicCur;
         const float MUSIC_VOL = 0.32f;  // 배경음악 기본 크기 (설정의 배경음악 % 가 곱해짐)
-        const float ROTOR_VOL = 0.9f;   // 헬기 프로펠러 소리 최대 크기
+        const float ROTOR_VOL = 1f;   // 헬기 프로펠러 소리 최대 크기
         const float SFX_GAIN = 1.7f;    // 효과음 기본 크기 (설정의 효과음 % 가 곱해짐). 배경음악보다 잘 들리게 크게
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         bool inited;
@@ -37,7 +37,8 @@ namespace Specimen07
             if (rotorLevel > 0 && !rotor.isPlaying)
             {
                 if (rotor.clip == null) rotor.clip = Resources.Load<AudioClip>("Sounds/heli_rotor");
-                if (rotor.clip != null) { rotor.time = 0; rotorCur = 0; rotor.Play(); }
+                if (rotor.clip != null) { rotorCur = 0; rotor.volume = 0; rotor.Play(); }
+                else Debug.LogWarning("헬기 소리 파일(Resources/Sounds/heli_rotor) 을 못 찾음");
             }
         }
 
@@ -68,7 +69,8 @@ namespace Specimen07
 
         void Update()
         {
-            float target = muted ? 0 : musicLevel * MUSIC_VOL * Settings.MusicVolume;
+            // 헬기 소리가 클 땐 배경음악을 줄여서 프로펠러 소리가 묻히지 않게
+            float target = muted ? 0 : musicLevel * MUSIC_VOL * Settings.MusicVolume * (1 - 0.6f * rotorLevel);
             musicCur = Mathf.MoveTowards(musicCur, target, Time.unscaledDeltaTime * (target > musicCur ? 0.6f : 1.2f));
             if (music != null)
             {
@@ -78,7 +80,7 @@ namespace Specimen07
             if (rotor != null && rotor.isPlaying)
             {
                 float rt = muted ? 0 : rotorLevel * ROTOR_VOL * Settings.SfxVolume;
-                rotorCur = Mathf.MoveTowards(rotorCur, rt, Time.unscaledDeltaTime * 0.5f);
+                rotorCur = Mathf.MoveTowards(rotorCur, rt, Time.unscaledDeltaTime * 1.2f);
                 rotor.volume = rotorCur;
                 if (rotorCur <= 0.001f && rotorLevel <= 0) rotor.Stop();
             }

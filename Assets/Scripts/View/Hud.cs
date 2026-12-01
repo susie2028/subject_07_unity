@@ -112,7 +112,7 @@ namespace Specimen07
         public const int BTN_FONT = 24;
         static readonly ColorBlock BTN_COLORS = new ColorBlock
         {
-            normalColor = new Color(0.86f, 0.86f, 0.9f, 1), highlightedColor = Color.white, selectedColor = new Color(0.86f, 0.86f, 0.9f, 1),
+            normalColor = new Color(0.86f, 0.86f, 0.9f, 1), highlightedColor = Color.white, selectedColor = Color.white,   // 선택(키보드) = 마우스 올림과 같게
             pressedColor = new Color(0.68f, 0.66f, 0.74f, 1), disabledColor = new Color(0.55f, 0.55f, 0.6f, 0.6f), colorMultiplier = 1, fadeDuration = 0.08f
         };
         // ★ 모든 창(판넬) 바탕: 튜토리얼 카드와 같은 보라 판넬 (Art/UI/frame_panel, Tiled). 그림 1픽셀 = 화면 4px
@@ -141,7 +141,7 @@ namespace Specimen07
             }
         }
 
-        Button Btn(Transform parent, string label, Color bg, Color fg, UnityEngine.Events.UnityAction onClick, float w = 360, float h = 64)
+        static Button Btn(Transform parent, string label, Color bg, Color fg, UnityEngine.Events.UnityAction onClick, float w = 360, float h = 64)
         {
             var rt = R(parent, "Btn_" + label, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(w, h));
             var im = Img(rt, bg); im.raycastTarget = true;
@@ -229,9 +229,9 @@ namespace Specimen07
             pillCd = Pill(pills, "소화 중 3", Data.Hex("#ffb38a")); pillCdText = pillCd.GetComponentInChildren<Text>();
 
             // ── 왼쪽 위(지도 아래): 체력·스태미너 바
-            var bars = R(hr, "Bars", new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, -30), new Vector2(BAR_W, 60));
-            hpFill = Bar(bars, "HP", 0, "bar_hp");
-            stFill = Bar(bars, "Stamina", -33, "bar_stamina");
+            var bars = R(hr, "Bars", new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, -30), new Vector2(BAR_LABEL_W + BAR_W, 76));
+            hpFill = Bar(bars, "HP", "체력", 0, "bar_hp");
+            stFill = Bar(bars, "Stamina", "스태미너", -40, "bar_stamina");
             hurt = Img(Stretch(canvasRt, "Hurt"), new Color(0.85f, 0.1f, 0.18f, 0)); hurt.sprite = null;
 
             // ── 왼쪽 위: 지도 (본 곳만)
@@ -330,7 +330,7 @@ namespace Specimen07
         {
             RectTransform card;
             // 게임 방법 (메인 화면 → 설정 → 게임 방법)
-            ovHowTo = Overlay("HowTo", out card, 1100).gameObject;
+            ovHowTo = Overlay("HowTo", out card, 1100).gameObject; ovHowTo.AddComponent<KeyNav>();   // 키보드로 버튼 고르기 (KeyNav.cs)
             Tag(card, "SPECIMEN 07   모방성 유기체   처분 예정 09:00");
             Txt(card, "Title", "표본 <color=#a47be6>07</color>", 150, FG, TextAnchor.UpperLeft, true);
             Txt(card, "Lede", "먹은 것의 모습이 되고, 그 사람의 출입 카드도 내 것이 된다. 지하 격리동에서 깨어나 층을 오르내리며 잠긴 문과 함정을 풀고, 4층 소장실에서 연구소장을 먹은 뒤 옥상 헬기로 빠져나가자.", 26, FG);
@@ -347,14 +347,14 @@ namespace Specimen07
             BuildStory();
 
             // 엘리베이터
-            ovLift = Overlay("Lift", out card, 560).gameObject;
+            ovLift = Overlay("Lift", out card, 560).gameObject; ovLift.AddComponent<KeyNav>();
             Tag(card, "엘리베이터   층 선택");
             liftList = R(card, "List", new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(560, 400));
             VStack(liftList, 8);
             Txt(card, "Skip", "1~5 층 선택   Esc 닫기", 18, MUTED);
 
             // 게임 오버
-            ovOver = Overlay("Over", out card, 1000).gameObject;
+            ovOver = Overlay("Over", out card, 1000).gameObject; ovOver.AddComponent<KeyNav>();
             overHead = Txt(card, "Head", "발각", 150, ALARM, TextAnchor.UpperLeft, true);
             overReason = Txt(card, "Reason", "", 34, FG);
             overTip = Txt(card, "Tip", "", 22, MUTED);
@@ -364,7 +364,7 @@ namespace Specimen07
             Btn(row, "메인 화면", PANEL, FG, () => game.GoToMenu(), 220, 70);
 
             // 클리어
-            ovClear = Overlay("Clear", out card, 1000).gameObject;
+            ovClear = Overlay("Clear", out card, 1000).gameObject; ovClear.AddComponent<KeyNav>();
             Txt(card, "Head", "탈출 성공", 130, EXIT, TextAnchor.UpperLeft, true);
             var stats = Row(card, "Stats", 60);
             stTime = Stat(stats, "걸린 시간"); stDeaths = Stat(stats, "재시도"); stAlarms = Stat(stats, "경보");
@@ -409,6 +409,7 @@ namespace Specimen07
 
         /* ================= 화면 전환 ================= */
         public void HideAllOverlays() { HideMenu(); HidePause(); HideTutorial(); HideDialogue(); ovHowTo.SetActive(false); if (ovStory != null) ovStory.SetActive(false); ovLift.SetActive(false); ovOver.SetActive(false); ovClear.SetActive(false); }
+        public void SetHudVisible(bool on) { hudRoot.SetActive(on); }   // 엔딩 대화 동안 체력바·지도 숨김
         public void ShowTitle() { HideAllOverlays(); ShowMenu(); hudRoot.SetActive(false); }
         public void ShowHowTo() { ovHowTo.SetActive(true); ovHowTo.transform.SetAsLastSibling(); }
 
@@ -424,12 +425,15 @@ namespace Specimen07
 
         // 체력·스태미너 바: 이름 + 얇은 픽셀 바 (채운 칸 길이로 값 표시)
         RectTransform hpFill, stFill; Image hurt; float hurtA;
-        const float BAR_W = 460;
-        // 바: 빈 칸(slider_track) 안쪽 테두리 안에 색 칸(bar_hp / bar_stamina)을 채운다. 글자 없음
-        RectTransform Bar(RectTransform parent, string name, float y, string fillSpr)
+        const float BAR_W = 460, BAR_LABEL_W = 132;   // 바 길이, 왼쪽 이름 칸 너비
+        // 바: 왼쪽에 이름, 빈 칸(slider_track) 안쪽 테두리 안에 색 칸(bar_hp / bar_stamina)을 채운다
+        RectTransform Bar(RectTransform parent, string name, string label, float y, string fillSpr)
         {
             float px = PixelSlider.PX, mul = 100f / Art.PPU / px, h = 7 * px;
-            var track = R(parent, name, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, y), new Vector2(BAR_W, h));
+            var lt = Txt(parent, name + "Label", label, 24, FG, TextAnchor.MiddleLeft);
+            var lrt = lt.rectTransform; lrt.anchorMin = lrt.anchorMax = new Vector2(0, 1); lrt.pivot = new Vector2(0, 1);
+            lrt.anchoredPosition = new Vector2(0, y); lrt.sizeDelta = new Vector2(BAR_LABEL_W, h); Shadow(lt); lt.raycastTarget = false;
+            var track = R(parent, name, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(BAR_LABEL_W, y), new Vector2(BAR_W, h));
             var ti = Img(track, Color.white); ti.sprite = Art.TryLoad("UI/slider_track"); ti.type = Image.Type.Sliced; ti.pixelsPerUnitMultiplier = mul;
             var area = R(track, "Area", Vector2.zero, Vector2.one, new Vector2(0, 0.5f), Vector2.zero, Vector2.zero);
             area.offsetMin = new Vector2(2 * px, 2 * px); area.offsetMax = new Vector2(-2 * px, -2 * px);   // 테두리(2픽셀) 안쪽
@@ -489,6 +493,7 @@ namespace Specimen07
                 b.interactable = !here && ok;
             }
             ovLift.SetActive(true);
+            ovLift.GetComponent<KeyNav>().Refresh();   // 버튼을 새로 만들었으니 다시 묶기
         }
         public void HideLift() { ovLift.SetActive(false); }
 

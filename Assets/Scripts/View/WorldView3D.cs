@@ -914,6 +914,12 @@ namespace Specimen07
         void DrawPlayer(float t)
         {
             var S = game.S; var p = S.player; var f = Data.Forms[p.form];
+            if (game.PlayerBoarded)
+            {   // 엔딩: 헬기에 탔다
+                if (playerModel != null) { Kill(playerModel.gameObject); playerModel = null; }
+                player.gameObject.SetActive(false); playerShadow.gameObject.SetActive(false);
+                return;
+            }
             bool hidden = game.PlayerHidden();
             player.flipX = false; player.color = Color.white;
             float a = hidden ? 0.5f : 1f;
@@ -980,8 +986,9 @@ namespace Specimen07
             heli.gameObject.SetActive(show); heliRotor.gameObject.SetActive(show);
             if (!show) return;
             var pad = G.def.pad.Value;
-            float cx = pad.x + pad.w / 2f, cy = pad.y + pad.h / 2f, h = 0.6f + (1 - k) * 9f;
-            float a = Mathf.Min(1, k * 1.5f);
+            float lift = game.HeliLift;   // 엔딩 이륙
+            float cx = pad.x + pad.w / 2f, cy = pad.y + pad.h / 2f, h = 0.6f + (1 - k) * 9f + lift * lift * 14f;
+            float a = Mathf.Min(1, k * 1.5f) * (1 - Mathf.Clamp01((lift - 0.6f) / 0.4f));
             var fr = Art.TryLoad("Heli/heli_" + ((int)(t * HELI_FPS) % HELI_FRAMES));
             if (fr != null)
             {

@@ -10,8 +10,11 @@ namespace Specimen07
         static AudioClip clip;
         const float VOLUME = 0.8f;
 
+        public static int ClickFrame = -1;   // 마지막으로 버튼이 눌린 프레임 (Game 이 같은 키를 두 번 쓰지 않게)
+
         public static void Click()
         {
+            ClickFrame = Time.frameCount;
             if (src == null)
             {
                 var go = new GameObject("UiSound");

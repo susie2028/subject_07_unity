@@ -25,11 +25,10 @@ namespace Specimen07
 
         GameObject menuRoot, settingsPanel, confirmPanel, pausePanel;
         Button btnContinue; Text continueLabel;
-        Text volText, musicText, fullText, miniText;
 
         void BuildMenu()
         {
-            menuRoot = Stretch(canvasRt, "MainMenu").gameObject;
+            menuRoot = Stretch(canvasRt, "MainMenu").gameObject; menuRoot.AddComponent<KeyNav>();
             var mr = menuRoot.transform;
 
             // 배경: 그림이 있으면 화면을 꽉 채우고, 없으면 게임 화면 위에 어두운 막
@@ -84,28 +83,18 @@ namespace Specimen07
         /* ===== 일시 정지 (게임 중 Esc, MainMenu 씬이 있을 때) ===== */
         void BuildPause()
         {
-            pausePanel = ModalPanel(canvasRt, "Pause", "설정", 640);
-            var card = pausePanel.transform.Find("Card");
-            pauseMusic = VolumeRow(card, "배경음악", () => Settings.MusicVolume, v => { Settings.MusicVolume = v; RefreshPause(); }, out pauseMusicBar);
-            pauseVol = VolumeRow(card, "효과음", () => Settings.SfxVolume, v => { Settings.SfxVolume = v; RefreshPause(); }, out pauseVolBar);
-            pauseMini = SettingRow(card, "지도", null, null, "바꾸기", () => { game.showMini = !game.showMini; Settings.Minimap = game.showMini; SetMiniVisible(game.showMini); RefreshPause(); });
-            var row = Row(card, "Buttons", 12);
-            Btn(row, "계속하기", FLESH, Data.Hex("#170c24"), () => game.Resume(), 220, 60);
-            Btn(row, "게임 방법", PANEL, FG, ShowHowTo, 180, 60);
-            Btn(row, "메인 화면", PANEL, FG, () => game.GoToMenu(), 200, 60);
+            pauseUi = BuildSettingsPanel(canvasRt, "Pause", () => game.showMini, v => { game.showMini = v; Settings.Minimap = v; SetMiniVisible(v); },
+                row =>
+                {
+                    resumeBtn = Btn(row, "계속하기", FLESH, Data.Hex("#170c24"), () => game.Resume(), 220, 60);
+                    Btn(row, "게임 방법", PANEL, FG, ShowHowTo, 180, 60);
+                    Btn(row, "메인 화면", PANEL, FG, () => game.GoToMenu(), 200, 60);
+                });
+            pausePanel = pauseUi.root;
+            pausePanel.GetComponent<KeyNav>().first = resumeBtn;   // 키보드: 처음엔 '계속하기'
         }
-        Text pauseVol, pauseMusic, pauseMini; Slider pauseVolBar, pauseMusicBar;
-        // 음량 줄: 이름 + 끌 수 있는 바 + %
-        Text VolumeRow(Transform card, string label, System.Func<float> get, System.Action<float> set, out Slider bar)
-        {
-            var row = Row(card, "Row_" + label, 16);
-            var l = Txt(row, "L", label, 26, FG); Fixed(l, 200, 56);
-            bar = PixelSlider.Create(row, "Bar", 230, get(), set);
-            Text value = Txt(row, "V", "", 26, Data.Hex("#b48cf0"), TextAnchor.MiddleRight, true); Fixed(value, 96, 56);
-            return value;
-        }
-        void RefreshPause() { if (pauseVolBar != null) { pauseVolBar.SetValueWithoutNotify(Mathf.Round(Settings.SfxVolume * 10)); pauseMusicBar.SetValueWithoutNotify(Mathf.Round(Settings.MusicVolume * 10)); }
-            if (pauseVol != null) { pauseVol.text = Settings.Pct(Settings.SfxVolume); pauseMusic.text = Settings.Pct(Settings.MusicVolume); pauseMini.text = game.showMini ? "켜짐" : "꺼짐"; } }
+        SettingsPanel pauseUi; Button resumeBtn;
+        void RefreshPause() { if (pauseUi != null) pauseUi.Refresh(); }
         public void ShowPause() { RefreshPause(); pausePanel.SetActive(true); pausePanel.transform.SetAsLastSibling(); }
         public void HidePause() { pausePanel.SetActive(false); }
 
@@ -139,31 +128,22 @@ namespace Specimen07
         /* ===== 설정 창 ===== */
         void BuildSettings(Transform parent)
         {
-            settingsPanel = ModalPanel(parent, "Settings", "설정", 640);
-            var card = settingsPanel.transform.Find("Card");
-            musicText = SettingRow(card, "배경음악", "－", () => { Settings.MusicVolume = Settings.Step(Settings.MusicVolume, -0.1f); RefreshSettings(); }, "＋", () => { Settings.MusicVolume = Settings.Step(Settings.MusicVolume, 0.1f); RefreshSettings(); });
-            volText = SettingRow(card, "효과음", "－", () => ChangeVolume(-0.1f), "＋", () => ChangeVolume(0.1f));
-            fullText = SettingRow(card, "전체 화면", null, null, "바꾸기", () => { Screen.fullScreen = !Screen.fullScreen; Later(RefreshSettings); });
-            miniText = SettingRow(card, "미니맵", null, null, "바꾸기", () => { game.showMini = !game.showMini; Settings.Minimap = game.showMini; RefreshSettings(); });
-            var row = Row(card, "Buttons", 12);
-            Btn(row, "게임 방법", PANEL, FG, ShowHowTo, 220, 60);
-            Btn(row, "닫기", Data.Hex("#d9d9d9"), BTN_TEXT, () => settingsPanel.SetActive(false), 220, 60);
+            // 게임 안 설정(일시 정지)과 같은 모양
+            titleSettingsUi = BuildSettingsPanel(parent, "Settings", () => game.showMini, v => { game.showMini = v; Settings.Minimap = v; },
+                row =>
+                {
+                    Btn(row, "게임 방법", PANEL, FG, ShowHowTo, 220, 60);
+                    Btn(row, "닫기", PANEL, FG, () => settingsPanel.SetActive(false), 220, 60);
+                });
+            settingsPanel = titleSettingsUi.root;
         }
+        SettingsPanel titleSettingsUi;
 
-        Text SettingRow(Transform card, string label, string aLabel, UnityEngine.Events.UnityAction a, string bLabel, UnityEngine.Events.UnityAction b)
-        {
-            var row = Row(card, "Row_" + label, 12);
-            var l = Txt(row, "L", label, 26, FG); Fixed(l, 200, 56);
-            Text value = Txt(row, "V", "", 26, Data.Hex("#b48cf0"), TextAnchor.MiddleCenter, true); Fixed(value, 140, 56);
-            if (aLabel != null) Btn(row, aLabel, PANEL, FG, a, 70, 52);
-            Btn(row, bLabel, PANEL, FG, b, aLabel != null ? 70 : 152, 52);
-            return value;
-        }
 
         /* ===== 새로하기 확인 창 (저장된 진행이 있을 때) ===== */
         void BuildConfirm(Transform parent)
         {
-            confirmPanel = ModalPanel(parent, "Confirm", "새로 시작할까요?", 640);
+            confirmPanel = ModalPanel(parent, "Confirm", "새로 시작할까요?", 640); confirmPanel.AddComponent<KeyNav>();
             var card = confirmPanel.transform.Find("Card");
             Txt(card, "Msg", "이어하던 진행이 사라집니다.", 24, MUTED);
             var row = Row(card, "Buttons", 12);
@@ -171,7 +151,7 @@ namespace Specimen07
             Btn(row, "취소", PANEL, FG, () => confirmPanel.SetActive(false), 220, 60);
         }
 
-        GameObject ModalPanel(Transform parent, string name, string title, float width)
+        static GameObject ModalPanel(Transform parent, string name, string title, float width)
         {
             var root = Stretch(parent, name);
             var dim = root.gameObject.AddComponent<Image>(); dim.sprite = Art.Get("ui_panel"); dim.color = new Color(0, 0, 0, 0.55f); dim.raycastTarget = true;
@@ -196,20 +176,8 @@ namespace Specimen07
             else game.StartGame();
         }
 
-        void ChangeVolume(float d)
-        {
-            Settings.SfxVolume = Settings.Step(Settings.SfxVolume, d);
-            RefreshSettings();
-        }
 
-        void RefreshSettings()
-        {
-            if (volText == null) return;
-            volText.text = Settings.Pct(Settings.SfxVolume);
-            if (musicText != null) musicText.text = Settings.Pct(Settings.MusicVolume);
-            fullText.text = Screen.fullScreen ? "켜짐" : "꺼짐";
-            miniText.text = game.showMini ? "켜짐" : "꺼짐";
-        }
+        void RefreshSettings() { if (titleSettingsUi != null) titleSettingsUi.Refresh(); }
 
         void Later(System.Action a) { StartCoroutine(LaterCo(a)); }
         System.Collections.IEnumerator LaterCo(System.Action a) { yield return null; yield return null; a(); }

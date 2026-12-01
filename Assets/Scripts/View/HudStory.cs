@@ -40,6 +40,13 @@ namespace Specimen07
                 text = "그날 밤 떠난 헬기는 끝내 돌아오지 않았다.\n그리고 <color=#b79cf0>표본 07</color>의 행방은 아무도 알지 못한다." },
         };
 
+        // 엔딩 (군인을 먹고 군인 모습으로 탔을 때): 소장 그림이 안 맞아서 마지막 장면만
+        public static readonly StoryPage[] EndPagesSoldier =
+        {
+            new StoryPage { image = "Story/ending_3",
+                text = "그날 밤, 군인 한 명을 태운 헬기가 연구소를 떠났다.\n그리고 <color=#b79cf0>표본 07</color>의 행방은 아무도 알지 못한다." },
+        };
+
         // ★ 배치 (1920×1080 기준)
         const float STORY_W = 1024, STORY_H = 576;   // 그림 크기 (그림 파일과 같게 두면 1:1로 또렷)
         const float STORY_Y = 110;                   // 그림을 화면 가운데에서 얼마나 위로
@@ -103,9 +110,9 @@ namespace Specimen07
         }
 
         // 탈출 성공: 엔딩 컷씬 → 결과 카드
-        public void ShowEnding()
+        public void ShowEnding(bool ateSoldier = false)
         {
-            PlayStory(EndPages, () => { HideIntro(); ShowClear(); });
+            PlayStory(ateSoldier ? EndPagesSoldier : EndPages, () => { HideIntro(); ShowClear(); });
         }
 
         void PlayStory(StoryPage[] pages, System.Action done)
