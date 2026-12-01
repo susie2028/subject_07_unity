@@ -11,7 +11,8 @@ namespace Specimen07
     public class SettingsPanel
     {
         public GameObject root;
-        public Text musicValue, sfxValue, miniLabel;
+        public Text musicValue, sfxValue;
+        public PixelToggle miniToggle;
         public Slider musicBar, sfxBar;
         public Image miniImage;
         public System.Func<bool> getMini;
@@ -22,14 +23,7 @@ namespace Specimen07
             if (sfxBar != null) sfxBar.SetValueWithoutNotify(Mathf.Round(Settings.SfxVolume * 10));
             if (musicValue != null) musicValue.text = Settings.Pct(Settings.MusicVolume);
             if (sfxValue != null) sfxValue.text = Settings.Pct(Settings.SfxVolume);
-            if (miniLabel != null)
-            {
-                bool on = getMini != null && getMini();
-                miniLabel.text = on ? "켜짐" : "꺼짐";
-                var c = on ? Data.Hex("#d9c4ff") : Data.Hex("#8f8a9e");
-                var hs = miniLabel.GetComponentInParent<HoverSelect>();
-                if (hs != null) hs.SetLabelColor(c); else miniLabel.color = c;
-            }
+            if (miniToggle != null) miniToggle.Set(getMini != null && getMini(), false);
         }
 
         public void Open()
@@ -42,7 +36,7 @@ namespace Specimen07
 
     public partial class Hud
     {
-        const float SET_LABEL_W = 200, SET_BAR_W = 230, SET_VALUE_W = 96, SET_TOGGLE_W = 140;
+        const float SET_LABEL_W = 200, SET_BAR_W = 230, SET_VALUE_W = 96;
 
         public static SettingsPanel BuildSettingsPanel(Transform parent, string name, System.Func<bool> getMini, System.Action<bool> setMini, System.Action<RectTransform> addButtons)
         {
@@ -52,14 +46,13 @@ namespace Specimen07
             sp.musicValue = VolumeLine(card, "배경음악", () => Settings.MusicVolume, v => { Settings.MusicVolume = v; sp.Refresh(); }, out sp.musicBar);
             sp.sfxValue = VolumeLine(card, "효과음", () => Settings.SfxVolume, v => { Settings.SfxVolume = v; sp.Refresh(); }, out sp.sfxBar);
 
-            // 미니맵: 토글 버튼. 오른쪽 끝을 위 줄들의 % 칸 오른쪽 끝에 맞춤
+            // 미니맵: 켜기/끄기 스위치. 오른쪽 끝을 위 줄들의 % 칸 오른쪽 끝에 맞춤
             var row = Row(card, "Row_미니맵", 16);
             var l = Txt(row, "L", "미니맵", 26, FG, TextAnchor.MiddleLeft); Fixed(l, SET_LABEL_W, 56);   // 이름은 줄 가운데 높이에 (바·버튼과 같은 선)
             float rowW = SET_LABEL_W + 16 + SET_BAR_W + 16 + SET_VALUE_W;
             var pad = R(row, "Pad", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, new Vector2(10, 10));
-            Fixed(pad, rowW - SET_LABEL_W - 16 - SET_TOGGLE_W - 16, 10);
-            var b = Btn(row, "켜짐", PANEL, FG, () => { if (setMini != null) setMini(!(getMini != null && getMini())); sp.Refresh(); }, SET_TOGGLE_W, 52);
-            sp.miniLabel = b.GetComponentInChildren<Text>();
+            Fixed(pad, rowW - SET_LABEL_W - 16 - PixelToggle.Width - 16, 10);
+            sp.miniToggle = PixelToggle.Create(row, "MiniToggle", getMini != null && getMini(), v => { if (setMini != null) setMini(v); });
 
             var btnRow = Row(card, "Buttons", 12);
             if (addButtons != null) addButtons(btnRow);

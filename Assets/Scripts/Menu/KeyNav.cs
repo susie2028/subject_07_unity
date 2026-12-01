@@ -146,7 +146,7 @@ namespace Specimen07
         {
             if (ready) return;
             ready = true;
-            skip = GetComponent<SimpleMenuButton>() != null || GetComponent<Slider>() != null;   // 메인 메뉴 띠 버튼은 스스로 늘어남
+            skip = GetComponent<SimpleMenuButton>() != null || GetComponent<Slider>() != null || GetComponent<PixelToggle>() != null;   // 메인 메뉴 띠 버튼은 스스로 늘어남
             if (skip) return;
             baseImg = GetComponent<Image>();
             label = GetComponentInChildren<Text>();
