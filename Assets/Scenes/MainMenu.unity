@@ -1880,8 +1880,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: e594b4574cfbe45d5b488e281f459c7c, type: 3}
   - {fileID: 21300000, guid: 02b92c62b25a8406fa407d6cd86e7377, type: 3}
   - {fileID: 21300000, guid: e4a96200ca5a34f7ab336c2a3da95ead, type: 3}
-  - {fileID: 21300000, guid: b50495d3f8cab43a08c815d1fa208912, type: 3}
-  - {fileID: 21300000, guid: 00ab65e6914064041a40301c23243f1c, type: 3}
   fps: 12
 --- !u!114 &492609473
 MonoBehaviour:
