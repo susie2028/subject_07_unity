@@ -83,23 +83,45 @@ namespace Specimen07
             RefreshSettings();
             SetupKeyboard();
             var bg = GameObject.Find("Background");
-            if (bg != null) BuildLabBackground(bg.transform);
+            if (bg != null) { BuildLabBackground(bg.transform); RefreshLab(bg.transform); }
         }
 
         // 메인 화면 배경: 실험실 수조 움짤 (Art/Menu/lab_N, 초당 12장 — Tools/make_menu_bg.py). Background 아래 "Lab" 으로 한 번 만든다.
         // 에디터(MainMenuStyle)가 씬을 열 때 만들어 저장하므로 씬 화면에서도 보이고, 혹시 없으면 실행할 때 만든다.
         public const string LAB = "Lab";
+        static Sprite[] LabFrames()
+        {
+            var frames = new System.Collections.Generic.List<Sprite>();
+            for (int i = 0; ; i++) { var s = Resources.Load<Sprite>("Art/Menu/lab_" + i); if (s == null) break; frames.Add(s); }
+            return frames.ToArray();
+        }
+
+        // 씬에 저장된 Lab 의 그림 목록을 지금 있는 파일들로 다시 맞춘다 (그림 장수가 바뀌면 지워진 칸이 하얗게 보이던 문제). 바뀌었으면 true
+        public static bool RefreshLab(Transform bg)
+        {
+            var lab = bg != null ? bg.Find(LAB) : null;
+            var anim = lab != null ? lab.GetComponent<FrameAnim>() : null;
+            if (anim == null) return false;
+            var frames = LabFrames();
+            if (frames.Length == 0) return false;
+            bool same = anim.frames != null && anim.frames.Length == frames.Length;
+            for (int i = 0; same && i < frames.Length; i++) same = anim.frames[i] == frames[i];
+            if (same) return false;
+            anim.frames = frames;
+            var im = lab.GetComponent<Image>(); if (im != null) im.sprite = frames[0];
+            return true;
+        }
+
         public static GameObject BuildLabBackground(Transform bg)
         {
             if (bg == null || bg.Find(LAB) != null) return null;
-            var frames = new System.Collections.Generic.List<Sprite>();
-            for (int i = 0; ; i++) { var s = Resources.Load<Sprite>("Art/Menu/lab_" + i); if (s == null) break; frames.Add(s); }
-            if (frames.Count == 0) return null;
+            var frames = LabFrames();
+            if (frames.Length == 0) return null;
             var go = new GameObject(LAB, typeof(RectTransform));
             var rt = (RectTransform)go.transform; rt.SetParent(bg, false); rt.SetSiblingIndex(0);
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
             var im = go.AddComponent<Image>(); im.sprite = frames[0]; im.raycastTarget = false;
-            var anim = go.AddComponent<FrameAnim>(); anim.frames = frames.ToArray(); anim.fps = 12;
+            var anim = go.AddComponent<FrameAnim>(); anim.frames = frames; anim.fps = 12;
             return go;
         }
 

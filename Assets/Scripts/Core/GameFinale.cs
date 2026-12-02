@@ -92,8 +92,20 @@ namespace Specimen07
         string finEnding = "none";   // 엔딩 컷씬 종류 (Hud.EndingPages)
 
         // 헬리패드에 온 모습 → 엔딩 종류. 연구원·청소부·경비원은 패드에 남겨지는 장면 그림이 있음
+        // 지금 뒤집어쓰고 있는 사람(먹은 NPC)의 종류
+        string SourceChar()
+        {
+            var p = S.player;
+            if (p.srcKind != 1) return null;
+            FloorState F;
+            if (p.srcFloor != null && S.floors.TryGetValue(p.srcFloor, out F))
+                foreach (var n in F.npcs) if (n.id == p.srcId) return n.ch;
+            return p.form;   // 못 찾으면 지금 모습
+        }
+
         static string EndingKind(string form)
         {
+            if (form == null) return "none";
             if (form == "director") return "director";
             if (form.StartsWith("researcher")) return "researcher";
             if (form == "cleaner" || form == "guard") return form;
@@ -107,7 +119,8 @@ namespace Specimen07
             mode = Mode.Finale;
             PlayerBoarded = false; HeliLift = 0;
             var p = S.player;
-            finEnding = EndingKind(p.form); p.eating = null; p.speedNow = 0; p.sprinting = false;
+            // 소장이면 소장 엔딩, 아니면 군인을 먹고 탈 때 패드에 남게 될 사람 기준 (그 순간 다시 정함)
+            finEnding = p.form == "director" ? "director" : p.srcKind == 1 ? EndingKind(SourceChar()) : "none"; p.eating = null; p.speedNow = 0; p.sprinting = false;
             if (hud != null) hud.SetHudVisible(false);
             if (finaleCo != null) StopCoroutine(finaleCo);
             finaleCo = StartCoroutine(FinaleCo());
@@ -179,6 +192,9 @@ namespace Specimen07
                 var fsx = finSoldier.x; var fsy = finSoldier.y;
                 RemoveFinSoldier();
                 // 지금까지 뒤집어쓰고 있던 사람(또는 물건)은 패드에 뱉어 둔다 → 기절해 누워 있음 (엔딩 그림과 같게)
+                // 엔딩 그림은 실제로 패드에 남는 사람으로 고른다 (연구원·청소부·경비원만 그림이 있음)
+                finEnding = p.srcKind == 1 ? EndingKind(SourceChar()) : "none";
+                Debug.Log("[표본07] 엔딩: " + p.form + " 모습으로 도착, 패드에 남은 사람 = " + (p.srcKind == 1 ? SourceChar() : "없음") + " → " + finEnding);
                 if (p.srcKind != 0) DropSource(SpitSpot(p.x - fsx, p.y - fsy));
                 SetForm("soldier");
                 Snd("morph");

@@ -1031,8 +1031,7 @@ namespace Specimen07
             var p = S.player; var f = Data.Forms[p.form];
             if (PlayerHidden() || U.Dist(n.x, n.y, p.x, p.y) > Cfg.hearR) return false;
             if (p.eating != null) return p.eating.target.npc != n;
-            if (f.type == FormType.Body) return true;
-            return f.type == FormType.Object && p.speedNow > Cfg.moveEps;
+            return f.type == FormType.Body;   // 물건으로 움직일 땐 소리가 안 남 (끌리는 소리를 뺐음) → 돌아보게 하지 않음
         }
         void StartHear(Npc n)
         {

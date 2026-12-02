@@ -23,7 +23,8 @@ namespace Specimen07
             if (frames == null || frames.Length == 0) return;
             if (img == null) img = GetComponent<Image>();
             t += Time.unscaledDeltaTime;
-            img.sprite = frames[(int)(t * fps) % frames.Length];
+            var s = frames[(int)(t * fps) % frames.Length];
+            if (s != null) img.sprite = s;   // 빠진 그림은 건너뜀 (하얗게 보이지 않게)
         }
     }
 }

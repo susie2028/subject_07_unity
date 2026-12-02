@@ -91,6 +91,7 @@ namespace Specimen07.EditorTools
             {
                 var lab = MainMenuController.BuildLabBackground(bgo.transform);
                 if (lab != null) { Undo.RegisterCreatedObjectUndo(lab, "메인 배경"); changed = true; }
+                if (MainMenuController.RefreshLab(bgo.transform)) changed = true;   // 그림 장수가 바뀌었으면 목록 다시 맞춤
             }
             if (changed) { EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); Debug.Log("[표본07] 메인 메뉴 버튼 모양을 씬에 입혔어요"); }
         }
