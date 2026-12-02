@@ -1288,11 +1288,11 @@ namespace Specimen07
             Tick(dt);
             if (view != null) view.Render();
             if (hud != null) hud.Refresh(false);
-            // 배경음악: 메인 메뉴·스토리 컷씬은 bgm_main_menu, 일시정지·결과 화면에선 작게, 탈출 성공 후엔 끔
+            // 배경음악: 메인 메뉴는 bgm_main_menu, 스토리 컷씬은 없음, 일시정지·결과 화면에선 작게, 탈출 성공 후엔 끔
             if (sfx != null)
             {
                 if (mode == Mode.Title) sfx.SetMusic("bgm_main_menu");
-                else if (mode == Mode.Intro) sfx.SetMusic("bgm_main_menu", 0.7f);   // 스토리 컷씬: 메인 메뉴 음악을 조금 작게
+                else if (mode == Mode.Intro) sfx.SetMusic(null);   // 스토리 컷씬: 음악 없음 (타자 소리만)
                 else if (mode == Mode.Clear) sfx.SetMusic("bgm_main_menu", 0.7f);   // 엔딩: 메인 메뉴 음악
                 else if (mode == Mode.Opening || mode == Mode.Finale) sfx.SetMusic("bgm_play", 0.5f);
                 else sfx.SetMusic("bgm_play", mode == Mode.Pause || mode == Mode.Over ? 0.4f : 1f);
