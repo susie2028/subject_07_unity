@@ -359,7 +359,7 @@ namespace Specimen07
             overReason = Txt(card, "Reason", "", 34, FG);
             overTip = Txt(card, "Tip", "", 22, MUTED);
             row = Row(card, "Buttons", 14);
-            Btn(row, "층 도착 시점부터 (R)", FLESH, Data.Hex("#170c24"), () => game.Retry(), 380, 70);
+            retryText = Btn(row, "층 도착 시점부터 (R)", FLESH, Data.Hex("#170c24"), () => game.Retry(), 440, 70).GetComponentInChildren<Text>();   // 글은 ShowOver 에서 저장된 층 이름으로
             Btn(row, "처음부터", PANEL, FG, () => game.NewRun(), 220, 70);
             Btn(row, "메인 화면", PANEL, FG, () => game.GoToMenu(), 220, 70);
 
@@ -505,8 +505,18 @@ namespace Specimen07
             overHead.text = Data.Heads.TryGetValue(S.deathKind, out head) ? head : "발각";
             overReason.text = S.deathReason;
             overTip.text = "";   // 공략 문구는 안 띄움
+            if (retryText != null) retryText.text = FloorWord(game.CheckpointFloor) + " 도착 시점부터 (R)";   // 예: 2층 도착 시점부터
             ovOver.SetActive(true);
             hint.transform.parent.gameObject.SetActive(false);
+        }
+        Text retryText;
+        // 층 이름을 말로: B1 → 지하 1층, 2F → 2층
+        static string FloorWord(string fid)
+        {
+            if (string.IsNullOrEmpty(fid)) return "층";
+            if (fid.StartsWith("B")) return "지하 " + fid.Substring(1) + "층";
+            if (fid.EndsWith("F")) return fid.Substring(0, fid.Length - 1) + "층";
+            return fid;
         }
         public void ShowClear()
         {

@@ -141,6 +141,7 @@ namespace Specimen07
         }
 
         /* 메인 화면 */
+        public string CheckpointFloor { get { return checkpoint != null ? checkpoint.floorId : S != null ? S.floorId : null; } }   // '○층 도착 시점부터' 버튼 글
         public bool HasSave() { return (runInSession && checkpoint != null) || SaveFile.Exists(); }
 
         public void Continue()
