@@ -842,6 +842,7 @@ namespace Specimen07
 
             // 경보: 전체 빛이 붉게 맥동
             RenderSettings.ambientLight = S.alarm != null ? Color.Lerp(AMBIENT, new Color(0.5f, 0.04f, 0.06f), 0.45f + 0.35f * Mathf.Sin(t * 6)) : AMBIENT;
+            if (heliGlow > 0) RenderSettings.ambientLight = Color.Lerp(RenderSettings.ambientLight, new Color(0.42f, 0.42f, 0.5f), heliGlow * HELI_AMBIENT * 0.6f);   // 헬기 전조등
 
             // 시야 부채꼴 (바닥에 깔림)
             int ci = 0;
@@ -978,6 +979,9 @@ namespace Specimen07
         }
 
         const float HELI_W = 6.5f, HELI_FPS = 20; const int HELI_FRAMES = 6;
+        // 헬기 전조등: 내려올수록 옥상이 밝아진다 (빛 + 바탕 밝기 + 어둠 판 옅게). 엔딩 대화(컷씬) 중엔 살짝만
+        const float HELI_LIGHT_I = 3.2f, HELI_LIGHT_R = 16f, HELI_AMBIENT = 0.9f, HELI_FOG = 0.45f, HELI_CUTSCENE = 0.45f;
+        Light heliLight; float heliGlow;
         void DrawHeli(float t)
         {
             var S = game.S;
@@ -985,6 +989,28 @@ namespace Specimen07
             float k = 0;
             if (show) { k = S.heli.arrived ? 1 : Mathf.Max(0, 1 - S.heli.t / 5); if (k <= 0) show = false; }
             heli.gameObject.SetActive(show); heliRotor.gameObject.SetActive(show);
+            // 밝기: 헬기가 오기 시작하면(남은 시간 기준) 서서히, 도착하면 가장 밝게, 이륙하면 다시 어둡게
+            float glow = 0;
+            if (G.def.pad.HasValue && S.heli != null && game.mode != Mode.Clear)
+            {
+                glow = S.heli.arrived ? 1 : Mathf.Clamp01(1 - S.heli.t / Cfg.heliTime);
+                glow = glow * glow * (1 - game.HeliLift);
+                if (game.mode == Mode.Finale) glow *= HELI_CUTSCENE;
+            }
+            heliGlow = Mathf.MoveTowards(heliGlow, glow, Time.deltaTime * 0.8f);
+            if (heliLight == null)
+            {
+                var lgo = new GameObject("HeliLight"); lgo.transform.SetParent(dynRoot, false);
+                heliLight = lgo.AddComponent<Light>(); heliLight.type = LightType.Point; heliLight.shadows = LightShadows.None;
+                heliLight.color = new Color(1f, 0.95f, 0.82f); heliLight.range = HELI_LIGHT_R;
+            }
+            heliLight.enabled = heliGlow > 0.01f && G.def.pad.HasValue;
+            if (heliLight.enabled)
+            {
+                var pd = G.def.pad.Value;
+                heliLight.transform.position = P(pd.x + pd.w / 2f, 3.5f, pd.y + pd.h / 2f);
+                heliLight.intensity = heliGlow * HELI_LIGHT_I;
+            }
             if (!show) return;
             var pad = G.def.pad.Value;
             float lift = game.HeliLift;   // 엔딩 이륙
@@ -1024,7 +1050,7 @@ namespace Specimen07
             const float FOG_A = 0.8f, EDGE = 1.8f;   // 피드백: 어지럽지 않게 — 가장자리를 넓고 부드럽게, 매 프레임 튀지 않게 따라가기
             if (fogD == null || fogD.Length != N) { fogD = new float[N]; for (int i = 0; i < N; i++) fogD[i] = game.visDist[i]; }
             float k = 1 - Mathf.Exp(-Time.deltaTime * 14f);
-            Color inner = new Color(5 / 255f, 6 / 255f, 22 / 255f, 0f), outer = new Color(5 / 255f, 6 / 255f, 22 / 255f, FOG_A);
+            Color inner = new Color(5 / 255f, 6 / 255f, 22 / 255f, 0f), outer = new Color(5 / 255f, 6 / 255f, 22 / 255f, FOG_A * (1 - HELI_FOG * heliGlow));   // 헬기 전조등이 켜지면 어둠 판도 옅게
             fv.Clear(); fc.Clear(); ft.Clear();
             for (int i = 0; i < N; i++)
             {
