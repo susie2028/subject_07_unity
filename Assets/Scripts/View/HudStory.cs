@@ -33,7 +33,8 @@ namespace Specimen07
         //   who = 헬리패드에 무슨 모습으로 왔는지 (GameFinale.EndingKind)
         //   "director"  소장 모습 → 군인이 경례, 소장으로 탑승
         //   "researcher" / "cleaner" / "guard" → 군인을 먹고 군인으로 탑승, 원래 모습의 사람은 패드에 기절
-        //   그 밖(본모습·물건·고위 연구원·군인) → 군인으로 탑승 (남겨진 사람 그림 없음)
+        //   "soldier" → 군인 모습으로 왔을 때: 헬기 안 → 남은 군인이 서서 올려다봄
+        //   그 밖(본모습·물건·고위 연구원) → 군인으로 탑승 (남겨진 사람 그림 없음)
         const string END_LAST = "\n그리고 <color=#b79cf0>표본 07</color>의 행방은 아무도 알지 못한다.";
         static readonly StoryPage EndInside = new StoryPage { image = "Story/end_inside_soldier",
             text = "이륙하고 얼마 지나지 않아\n군인의 장갑 끝이 보랏빛으로 녹아내리기 시작했다." };
@@ -70,10 +71,16 @@ namespace Specimen07
                         EndInside,
                         new StoryPage { image = "Story/end_after_guard", text = "정신을 차린 경비원이 본 것은\n멀어지는 헬기의 불빛뿐이었다." + END_LAST },
                     };
+                case "soldier":   // 군인 모습으로 와서 기다리던 군인을 먹음 → 원래 군인은 패드에 남아 헬기를 올려다본다
+                    return new[]
+                    {
+                        EndInside,
+                        new StoryPage { image = "Story/end_dir_3", text = "정신을 차린 군인이 본 것은\n멀어지는 헬기의 불빛뿐이었다." + END_LAST },
+                    };
                 default:
                     return new[]
                     {
-                        new StoryPage { image = "Story/end_inside_soldier", text = "그날 밤, 군인 한 명을 태운 헬기가 연구소를 떠났다.\n헬리패드를 지키던 군인은 끝내 보이지 않았다." },
+                        new StoryPage { image = "Story/end_inside_soldier", text = "그날 밤, 군인 한 명을 태운 헬기가\n조용히 연구소를 떠났다." },
                         new StoryPage { image = "Story/end_dir_3", text = "그 헬기는 끝내 돌아오지 않았다." + END_LAST },
                     };
             }

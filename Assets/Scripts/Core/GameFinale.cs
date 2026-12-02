@@ -108,7 +108,7 @@ namespace Specimen07
             if (form == null) return "none";
             if (form == "director") return "director";
             if (form.StartsWith("researcher")) return "researcher";
-            if (form == "cleaner" || form == "guard") return form;
+            if (form == "cleaner" || form == "guard" || form == "soldier") return form;
             return "none";
         }
 
