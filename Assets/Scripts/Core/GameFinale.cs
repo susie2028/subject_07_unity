@@ -3,7 +3,7 @@
 //   다른 사람   → "넌 누군데 여기 있지?" 의심 → 표본 07이 군인을 먹고 헬기로
 //   물건        → "헬리패드 한가운데에 웬 상자가…?" 다가옴 → 먹힘
 //   본모습      → "뭐, 뭐야 저건?!" → 먹힘
-// 그다음 엔딩 컷씬 (소장으로 탔으면 Hud.EndPages, 군인을 먹고 탔으면 Hud.EndPagesSoldier)
+// 그다음 엔딩 컷씬 (Hud.EndingPages: 소장으로 탔는지, 군인을 먹고 탔다면 패드에 누가 남았는지에 따라)
 // 대사는 아래 표에서 바꾸면 된다. 아무 키 = 다음 대사, Esc = 건너뛰기.
 using System.Collections;
 using UnityEngine;
@@ -89,15 +89,25 @@ namespace Specimen07
         Npc finSoldier;
         public bool PlayerBoarded { get; private set; }   // 헬기에 탐 (주인공 그림 숨김)
         public float HeliLift { get; private set; }        // 0 = 패드 위, 1 = 날아감 (WorldView3D.DrawHeli)
-        bool finAteSoldier;
+        string finEnding = "none";   // 엔딩 컷씬 종류 (Hud.EndingPages)
+
+        // 헬리패드에 온 모습 → 엔딩 종류. 연구원·청소부·경비원은 패드에 남겨지는 장면 그림이 있음
+        static string EndingKind(string form)
+        {
+            if (form == "director") return "director";
+            if (form.StartsWith("researcher")) return "researcher";
+            if (form == "cleaner" || form == "guard") return form;
+            return "none";
+        }
 
         Vector2 PadCenter { get { var r = G.def.pad.Value; return new Vector2(r.x + r.w / 2f, r.y + r.h / 2f); } }
 
         void StartFinale()
         {
             mode = Mode.Finale;
-            PlayerBoarded = false; HeliLift = 0; finAteSoldier = false;
-            var p = S.player; p.eating = null; p.speedNow = 0; p.sprinting = false;
+            PlayerBoarded = false; HeliLift = 0;
+            var p = S.player;
+            finEnding = EndingKind(p.form); p.eating = null; p.speedNow = 0; p.sprinting = false;
             if (hud != null) hud.SetHudVisible(false);
             if (finaleCo != null) StopCoroutine(finaleCo);
             finaleCo = StartCoroutine(FinaleCo());
@@ -166,11 +176,12 @@ namespace Specimen07
                     yield return null;
                 }
                 for (int i = 0; i < 18; i++) SpawnParticle(finSoldier.x, finSoldier.y, i % 2 != 0 ? Data.Hex("#a47be6") : Data.Hex("#d4bdfa"), U.Rand(1.5f, 4), U.Rand(0.3f, 0.7f), U.Rand(1.5f, 3));
+                var fsx = finSoldier.x; var fsy = finSoldier.y;
                 RemoveFinSoldier();
-                p.srcKind = 0;   // 군인은 같이 타고 간다 (뱉지 않음)
+                // 지금까지 뒤집어쓰고 있던 사람(또는 물건)은 패드에 뱉어 둔다 → 기절해 누워 있음 (엔딩 그림과 같게)
+                if (p.srcKind != 0) DropSource(SpitSpot(p.x - fsx, p.y - fsy));
                 SetForm("soldier");
                 Snd("morph");
-                finAteSoldier = true;
                 yield return new WaitForSeconds(0.8f);
             }
 
@@ -215,7 +226,6 @@ namespace Specimen07
             if (mode != Mode.Finale) return;
             if (finaleCo != null) StopCoroutine(finaleCo);
             finaleCo = null;
-            if (S.player.form != "director") finAteSoldier = true;
             EndFinale();
         }
 
@@ -223,7 +233,7 @@ namespace Specimen07
         {
             if (hud != null) hud.HideDialogue();
             RemoveFinSoldier();
-            WinGame(finAteSoldier);
+            WinGame(finEnding);
         }
     }
 }

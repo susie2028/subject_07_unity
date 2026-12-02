@@ -313,13 +313,13 @@ namespace Specimen07
             if (hud != null) hud.ShowOver();
         }
 
-        void WinGame(bool ateSoldier = false)
+        void WinGame(string ending = "director")
         {
             mode = Mode.Clear;
             SaveFile.Delete();
             runInSession = false; checkpoint = null;
             Snd("win");
-            if (hud != null) hud.ShowEnding(ateSoldier);   // 엔딩 컷씬 → 결과 카드 (HudStory.cs)
+            if (hud != null) hud.ShowEnding(ending);   // 엔딩 컷씬 → 결과 카드 (HudStory.cs)
         }
 
         /* ================= 타일 판정 ================= */

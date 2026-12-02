@@ -1,4 +1,4 @@
-// 스토리 컷씬 (새 게임 = Pages, 탈출 성공 = EndPages): 검은 화면 + 가운데 그림(얇은 테두리) + 아래 글자가 타자 치듯 나온다.
+// 스토리 컷씬 (새 게임 = Pages, 탈출 성공 = EndingPages): 검은 화면 + 가운데 그림(얇은 테두리) + 아래 글자가 타자 치듯 나온다.
 // 그림: Assets/Resources/Art/Story/story_1.png ~ (원본은 Tools/art_src/story)
 // 글은 아래 Pages 표에서 바꾸면 된다. 다 끝나면 수조 유리가 깨지면서 게임 시작 (Game.FinishIntro).
 //
@@ -29,23 +29,55 @@ namespace Specimen07
                 text = "그리고 그날부터\n표본 07은 차가운 수조 안에 갇히게 되었다." },
         };
 
-        // 엔딩: 헬기 탈출 (Art/Story/ending_N.png, 원본 Tools/art_src/ending). 끝나면 걸린 시간·재시도·경보 카드
-        public static readonly StoryPage[] EndPages =
-        {
-            new StoryPage { image = "Story/ending_1",
-                text = "연구소장의 얼굴을 한 그것이 헬기에 오르자\n군인은 아무것도 묻지 않고 경례했다." },
-            new StoryPage { image = "Story/ending_2",
-                text = "이륙하고 얼마 지나지 않아\n소장의 손끝이 보랏빛으로 녹아내리기 시작했다." },
-            new StoryPage { image = "Story/ending_3",
-                text = "그날 밤 떠난 헬기는 끝내 돌아오지 않았다.\n그리고 <color=#b79cf0>표본 07</color>의 행방은 아무도 알지 못한다." },
-        };
+        // 엔딩: 헬기 탈출 (Art/Story/end_*.png, 원본 Tools/art_src/ending). 끝나면 걸린 시간·재시도·경보 카드
+        //   who = 헬리패드에 무슨 모습으로 왔는지 (GameFinale.EndingKind)
+        //   "director"  소장 모습 → 군인이 경례, 소장으로 탑승
+        //   "researcher" / "cleaner" / "guard" → 군인을 먹고 군인으로 탑승, 원래 모습의 사람은 패드에 기절
+        //   그 밖(본모습·물건·고위 연구원·군인) → 군인으로 탑승 (남겨진 사람 그림 없음)
+        const string END_LAST = "\n그리고 <color=#b79cf0>표본 07</color>의 행방은 아무도 알지 못한다.";
+        static readonly StoryPage EndInside = new StoryPage { image = "Story/end_inside_soldier",
+            text = "이륙하고 얼마 지나지 않아\n군인의 장갑 끝이 보랏빛으로 녹아내리기 시작했다." };
 
-        // 엔딩 (군인을 먹고 군인 모습으로 탔을 때): 소장 그림이 안 맞아서 마지막 장면만
-        public static readonly StoryPage[] EndPagesSoldier =
+        public static StoryPage[] EndingPages(string who)
         {
-            new StoryPage { image = "Story/ending_3",
-                text = "그날 밤, 군인 한 명을 태운 헬기가 연구소를 떠났다.\n그리고 <color=#b79cf0>표본 07</color>의 행방은 아무도 알지 못한다." },
-        };
+            switch (who)
+            {
+                case "director":
+                    return new[]
+                    {
+                        new StoryPage { image = "Story/end_dir_1", text = "연구소장의 얼굴을 한 그것이 헬기에 오르자\n군인은 아무것도 묻지 않고 경례했다." },
+                        new StoryPage { image = "Story/end_dir_2", text = "이륙하고 얼마 지나지 않아\n소장의 손끝이 보랏빛으로 녹아내리기 시작했다." },
+                        new StoryPage { image = "Story/end_dir_3", text = "그날 밤 떠난 헬기는 끝내 돌아오지 않았다." + END_LAST },
+                    };
+                case "researcher":
+                    return new[]
+                    {
+                        new StoryPage { image = "Story/end_board_researcher", text = "군인 하나가 말없이 헬기에 올랐다.\n헬리패드에는 정신을 잃은 연구원만 남았다." },
+                        EndInside,
+                        new StoryPage { image = "Story/end_after_researcher", text = "정신을 차린 연구원이 본 것은\n멀어지는 헬기의 불빛뿐이었다." + END_LAST },
+                    };
+                case "cleaner":
+                    return new[]
+                    {
+                        new StoryPage { image = "Story/end_board_cleaner", text = "군인 하나가 말없이 헬기에 올랐다.\n헬리패드에는 정신을 잃은 청소부만 남았다." },
+                        EndInside,
+                        new StoryPage { image = "Story/end_after_cleaner", text = "정신을 차린 청소부가 본 것은\n멀어지는 헬기의 불빛뿐이었다." + END_LAST },
+                    };
+                case "guard":
+                    return new[]
+                    {
+                        new StoryPage { image = "Story/end_board_guard", text = "군인 하나가 말없이 헬기에 올랐다.\n헬리패드에는 정신을 잃은 경비원만 남았다." },
+                        EndInside,
+                        new StoryPage { image = "Story/end_after_guard", text = "정신을 차린 경비원이 본 것은\n멀어지는 헬기의 불빛뿐이었다." + END_LAST },
+                    };
+                default:
+                    return new[]
+                    {
+                        new StoryPage { image = "Story/end_inside_soldier", text = "그날 밤, 군인 한 명을 태운 헬기가 연구소를 떠났다.\n헬리패드를 지키던 군인은 끝내 보이지 않았다." },
+                        new StoryPage { image = "Story/end_dir_3", text = "그 헬기는 끝내 돌아오지 않았다." + END_LAST },
+                    };
+            }
+        }
 
         // ★ 배치 (1920×1080 기준)
         const float STORY_W = 1024, STORY_H = 576;   // 그림 크기 (그림 파일과 같게 두면 1:1로 또렷)
@@ -110,9 +142,9 @@ namespace Specimen07
         }
 
         // 탈출 성공: 엔딩 컷씬 → 결과 카드
-        public void ShowEnding(bool ateSoldier = false)
+        public void ShowEnding(string who)
         {
-            PlayStory(ateSoldier ? EndPagesSoldier : EndPages, () => { HideIntro(); ShowClear(); });
+            PlayStory(EndingPages(who), () => { HideIntro(); ShowClear(); });
         }
 
         void PlayStory(StoryPage[] pages, System.Action done)
