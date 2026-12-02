@@ -16,7 +16,7 @@ namespace Specimen07
         string musicName; float musicLevel, musicCur;
         const float MUSIC_VOL = 0.32f;  // 배경음악 기본 크기 (설정의 배경음악 % 가 곱해짐)
         const float ROTOR_VOL = 1f;   // 헬기 프로펠러 소리 최대 크기
-        const float SFX_GAIN = 1.7f;    // 효과음 기본 크기 (설정의 효과음 % 가 곱해짐). 배경음악보다 잘 들리게 크게
+        const float SFX_GAIN = 2.4f;    // 효과음 기본 크기 (설정의 효과음 % 가 곱해짐). 배경음악보다 잘 들리게 크게
         readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         bool inited;
 
@@ -193,7 +193,7 @@ namespace Specimen07
                 case "zap": Noise(0.4f, 0.6f, 5000, 2); Tone(1800, 0.3f, "sawtooth", 0.08f, 300); break;
                 case "heli": Noise(1.2f, 0.3f, 160, 3); break;
                 case "win": { float[] fs = { 523, 659, 784, 1046 }; for (int i = 0; i < 4; i++) Tone(fs[i], 0.35f, "triangle", 0.12f, 0, i * 0.12f); } break;
-                case "blip": Tone(900, 0.04f, "square", 0.02f); break;
+                case "blip": Tone(900, 0.045f, "square", 0.09f); break;   // 컷씬·대화창 글자 타자 소리
                 case "step": Noise(0.07f, 0.35f, 220, 1f, "lowpass"); Tone(75, 0.06f, "sine", 0.18f, 50); break;                 // 안 보이는 NPC 발소리
                 case "heart": Tone(58, 0.13f, "sine", 0.55f, 42); Tone(52, 0.14f, "sine", 0.4f, 38, 0.2f); break;               // 변신이 곧 풀릴 때 심장 소리
                 case "tick": Tone(1250, 0.03f, "square", 0.04f); break;
