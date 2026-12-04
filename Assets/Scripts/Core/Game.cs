@@ -542,7 +542,7 @@ namespace Specimen07
             {
                 if (!o.alive) continue;
                 float d = U.Dist(p.x, p.y, o.x, o.y);
-                if (d < bd) { bd = d; best = new EatTarget { isNpc = false, obj = o, form = o.form }; }
+                if (d < bd) { bd = d; best = new EatTarget { isNpc = false, obj = o, form = o.form, look = o.look }; }
             }
             foreach (var n in Fl.npcs)
             {
@@ -560,16 +560,32 @@ namespace Specimen07
                 if (d >= bd) continue;
                 var land = LandSpot(tx, ty);
                 if (!land.HasValue) continue;
-                bd = d; best = new EatTarget { tile = new EatenTile { x = tx, y = ty, ch = TileAt(tx, ty) }, form = TileForm(tx, ty), land = land.Value };
+                bd = d; best = new EatTarget { tile = new EatenTile { x = tx, y = ty, ch = TileAt(tx, ty) }, form = TileForm(tx, ty), look = TileLook(tx, ty), land = land.Value };
             }
             return best;
         }
-        // 붙박이 가구 칸이 실제로 무엇으로 보이는지 → 먹으면 될 모습. 선반('S') 칸은 그림이 셋 중 하나로 섞여 나오는데
-        // (서류함 / 화분 / 병 선반, WorldView3D 의 tile_shelf 변형), 화분 그림인 칸은 화분으로 변신해야 한다
+        // 붙박이 가구 칸이 실제로 어떤 그림인지 (WorldView3D 바닥 만들 때와 같은 규칙) → 그 모양 그대로 변신한다
+        public string TileKey(int tx, int ty)
+        {
+            char c = TileAt(tx, ty); int salt = G.Salt;
+            if (c == 'S') return ViewKit.Variant("tile_shelf", tx, ty, salt + 1, ViewKit.SHELF_V, ViewKit.SHELF_W);
+            if (c == 'T') return TileAt(tx, ty + 1) == 'T' && Art.Has("tile_table_inner")
+                ? ViewKit.Variant("tile_table_inner", tx, ty, salt + 2, ViewKit.INNER_V, ViewKit.INNER_W)
+                : ViewKit.Variant("tile_table", tx, ty, salt + 2, ViewKit.TABLE_V, ViewKit.TABLE_W);
+            return null;
+        }
+        public string TileLook(int tx, int ty) { var k = TileKey(tx, ty); return k == null ? null : "@" + k + "|" + TileAt(tx, ty); }
+        // 먹으면 될 모습 (이름·속도·시간). 선반 칸: 서류함 그림 → 서류함, 화분 그림 → 화분, 병 선반 → 선반
         public string TileForm(int tx, int ty)
         {
             char c = TileAt(tx, ty);
-            if (c == 'S' && ViewKit.Variant("tile_shelf", tx, ty, G.Salt + 1, ViewKit.SHELF_V, ViewKit.SHELF_W) == "tile_shelf_2") return "plant";
+            if (c == 'S')
+            {
+                var k = TileKey(tx, ty);
+                if (k == "tile_shelf_2") return "bigplant";
+                if (k == "tile_shelf") return "cabinet";
+                return "shelf";
+            }
             string f; return Data.TileForms.TryGetValue(c, out f) ? f : null;
         }
         public bool EdibleTile(int tx, int ty)
@@ -727,13 +743,13 @@ namespace Specimen07
                         // 책상·선반: 칸을 비우고 그 자리에 큰 몸으로 선다
                         tg.tile.respawnT = HELD;   // 변신이 풀릴 때까지는 다시 놓이지 않는다
                         Fl.tiles.Add(tg.tile);
-                        p.srcKind = 3; p.srcTx = tg.tile.x; p.srcTy = tg.tile.y;
+                        p.srcKind = 3; p.srcTx = tg.tile.x; p.srcTy = tg.tile.y; p.look = tg.look;
                         G.ApplyEaten(Fl.tiles); landCache.Clear();
                         foreach (var n in Fl.npcs) n.path = null;
                         p.x = tg.land.x; p.y = tg.land.y;
                         if (view != null) view.BuildFloor(G);
                     }
-                    else { tg.obj.alive = false; tg.obj.respawnT = 0; p.srcKind = 2; p.srcIdx = Fl.objects.IndexOf(tg.obj); }   // 변신이 풀리면 그 자리에 다시 놓인다
+                    else { tg.obj.alive = false; tg.obj.respawnT = 0; p.srcKind = 2; p.srcIdx = Fl.objects.IndexOf(tg.obj); p.look = tg.obj.look; }   // 변신이 풀리면 그 자리에 다시 놓인다
                     for (int i = 0; i < 16; i++) SpawnParticle(p.x, p.y, i % 2 != 0 ? Data.Hex("#a47be6") : Data.Hex("#d4bdfa"), U.Rand(1.5f, 4), U.Rand(0.3f, 0.7f), U.Rand(1.5f, 3));
                     bool seenEat = p.eating.seen;
                     p.eating = null; p.eatCd = Cfg.eatCooldown;
@@ -887,10 +903,7 @@ namespace Specimen07
                 if (t == null) return;
                 string form;
                 if (here && Data.TileForms.TryGetValue(t.ch, out form))
-                {
-                    if (t.ch == 'S' && ViewKit.Variant("tile_shelf", t.x, t.y, G.Salt + 1, ViewKit.SHELF_V, ViewKit.SHELF_W) == "tile_shelf_2") form = "plant";   // 화분 그림이던 칸
-                    F.objects.Add(new WorldObj { form = form, x = dx, y = dy });
-                }   // 가구를 옮긴 셈: 원래 칸은 빈 채로, 지금 자리에 놓인다
+                    F.objects.Add(new WorldObj { form = p.form != "body" && Data.Forms[p.form].Big ? p.form : form, look = p.look, x = dx, y = dy });   // 그 칸 모양 그대로 옮겨 놓은 가구   // 가구를 옮긴 셈: 원래 칸은 빈 채로, 지금 자리에 놓인다
                 else t.respawnT = Cfg.respawn;
             }
         }

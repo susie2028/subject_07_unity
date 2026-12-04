@@ -527,8 +527,37 @@ namespace Specimen07
                 for (int i = used; i < kv.Value.Count; i++) if (kv.Value[i].gameObject.activeSelf) kv.Value[i].gameObject.SetActive(false);
             }
         }
+        // 붙박이 가구 한 칸 모양 ("@그림이름|칸글자"): 바닥에 놓인 그 칸과 같은 높이·옆면 색, 윗면에 같은 그림
+        static readonly Dictionary<char, float> TILE_H = new Dictionary<char, float> { { 'T', 0.5f }, { 'S', 1.15f } };
+        static readonly Dictionary<char, string> TILE_SIDE = new Dictionary<char, string> { { 'T', "#4a3a30" }, { 'S', "#2a3238" } };
+        Transform BuildTileModel(string look)
+        {
+            int bar = look.IndexOf('|');
+            string key = look.Substring(1, bar - 1); char ch = look[bar + 1];
+            var root = new GameObject("obj_" + look).transform; root.SetParent(dynRoot, false);
+            float h = TILE_H.ContainsKey(ch) ? TILE_H[ch] : 0.8f, w = ch == 'T' ? 1f : 0.92f;
+            Part(root, ColMat(Data.Hex(TILE_SIDE.ContainsKey(ch) ? TILE_SIDE[ch] : "#2a3238")), 0, 0, 0, w, h, w);
+            var spr = Art.Get(key);
+            if (spr != null)
+            {
+                var go = new GameObject("top"); go.transform.SetParent(root, false);
+                var r = UV(spr); float hw = w / 2;
+                var mesh = new Mesh();
+                mesh.SetVertices(new List<Vector3> { new Vector3(-hw, h + 0.002f, -hw), new Vector3(hw, h + 0.002f, -hw), new Vector3(hw, h + 0.002f, hw), new Vector3(-hw, h + 0.002f, hw) });
+                mesh.SetUVs(0, new List<Vector2> { new Vector2(r.xMin, r.yMin), new Vector2(r.xMax, r.yMin), new Vector2(r.xMax, r.yMax), new Vector2(r.xMin, r.yMax) });
+                mesh.SetTriangles(new List<int> { 0, 2, 1, 0, 3, 2 }, 0);
+                mesh.RecalculateNormals();
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                go.AddComponent<MeshRenderer>().sharedMaterial = TexMat(spr, false);
+            }
+            return root;
+        }
+
         Transform BuildModel(string form)
         {
+            if (form.StartsWith("@")) return BuildTileModel(form);
+            if (form == "cabinet") form = "shelf";      // 모양 정보가 없을 때만 (보통은 위 칸 모양)
+            else if (form == "bigplant") form = "plant";
             var prefab = Resources.Load<GameObject>("Models/obj_" + form);
             if (prefab != null) { var inst = Instantiate(prefab, dynRoot); inst.name = "obj_" + form; return inst.transform; }
             var root = new GameObject("obj_" + form).transform; root.SetParent(dynRoot, false);
@@ -771,7 +800,7 @@ namespace Specimen07
             foreach (var o in F.objects)
             {
                 if (!o.alive || !InView(o.x, o.y, 1)) continue;
-                var m = Model(o.form);
+                var m = Model(o.look ?? o.form);   // 옮겨 놓은 붙박이 가구는 그 칸 모양 그대로
                 float s = 1;
                 if (p.eating != null && !p.eating.target.isNpc && p.eating.target.obj == o) s = Mathf.Max(0.05f, 1 - p.eating.t / Cfg.eatTime);
                 m.position = P(o.x, 0, o.y);
@@ -932,11 +961,12 @@ namespace Specimen07
             playerShadow.transform.localScale = new Vector3(0.85f, 0.5f, 1);
 
             bool asObj = f.type == FormType.Object;
-            if (playerModel != null && (!asObj || playerModelForm != p.form)) { Kill(playerModel.gameObject); playerModel = null; }
+            string modelKey = (p.srcKind == 2 || p.srcKind == 3) && p.look != null ? p.look : p.form;   // 붙박이 가구를 먹었으면 그 칸 모양 그대로
+            if (playerModel != null && (!asObj || playerModelForm != modelKey)) { Kill(playerModel.gameObject); playerModel = null; }
             if (asObj)
             {
                 // 물건으로 변신: 3D 모형 (변신이 거의 풀리면 덜덜 떨림, 움직이면 덜컹)
-                if (playerModel == null) { playerModel = BuildModel(p.form); playerModelForm = p.form; }
+                if (playerModel == null) { playerModel = BuildModel(modelKey); playerModelForm = modelKey; }
                 Vector2 j = Vector2.zero;
                 bool warn = p.timer < f.dur * 0.25f;
                 if (warn) j = new Vector2(Mathf.Sin(t * 43) * 1.2f, Mathf.Cos(t * 37)) / 32f;
