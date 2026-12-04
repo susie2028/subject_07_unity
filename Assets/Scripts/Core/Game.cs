@@ -560,9 +560,17 @@ namespace Specimen07
                 if (d >= bd) continue;
                 var land = LandSpot(tx, ty);
                 if (!land.HasValue) continue;
-                bd = d; best = new EatTarget { tile = new EatenTile { x = tx, y = ty, ch = TileAt(tx, ty) }, form = Data.TileForms[TileAt(tx, ty)], land = land.Value };
+                bd = d; best = new EatTarget { tile = new EatenTile { x = tx, y = ty, ch = TileAt(tx, ty) }, form = TileForm(tx, ty), land = land.Value };
             }
             return best;
+        }
+        // 붙박이 가구 칸이 실제로 무엇으로 보이는지 → 먹으면 될 모습. 선반('S') 칸은 그림이 셋 중 하나로 섞여 나오는데
+        // (서류함 / 화분 / 병 선반, WorldView3D 의 tile_shelf 변형), 화분 그림인 칸은 화분으로 변신해야 한다
+        public string TileForm(int tx, int ty)
+        {
+            char c = TileAt(tx, ty);
+            if (c == 'S' && ViewKit.Variant("tile_shelf", tx, ty, G.Salt + 1, ViewKit.SHELF_V, ViewKit.SHELF_W) == "tile_shelf_2") return "plant";
+            string f; return Data.TileForms.TryGetValue(c, out f) ? f : null;
         }
         public bool EdibleTile(int tx, int ty)
         {
@@ -576,7 +584,7 @@ namespace Specimen07
         {
             int key = ty * G.w + tx; Vector2? res;
             if (landCache.TryGetValue(key, out res)) return res;
-            float r = Data.Forms[Data.TileForms[TileAt(tx, ty)]].radius;
+            float r = Data.Forms[TileForm(tx, ty)].radius;
             char keep = G.grid[ty, tx]; G.grid[ty, tx] = '.';
             float cx0 = tx + 0.5f, cy0 = ty + 0.5f, bestD = 99;
             for (int iy = -12; iy <= 12; iy++) for (int ix = -12; ix <= 12; ix++)
@@ -879,7 +887,10 @@ namespace Specimen07
                 if (t == null) return;
                 string form;
                 if (here && Data.TileForms.TryGetValue(t.ch, out form))
-                    F.objects.Add(new WorldObj { form = form, x = dx, y = dy });   // 가구를 옮긴 셈: 원래 칸은 빈 채로, 지금 자리에 놓인다
+                {
+                    if (t.ch == 'S' && ViewKit.Variant("tile_shelf", t.x, t.y, G.Salt + 1, ViewKit.SHELF_V, ViewKit.SHELF_W) == "tile_shelf_2") form = "plant";   // 화분 그림이던 칸
+                    F.objects.Add(new WorldObj { form = form, x = dx, y = dy });
+                }   // 가구를 옮긴 셈: 원래 칸은 빈 채로, 지금 자리에 놓인다
                 else t.respawnT = Cfg.respawn;
             }
         }
