@@ -235,7 +235,7 @@ namespace Specimen07
 
         /* 엘리베이터 */
         /* ===== 튜토리얼 카드 (내용·모양은 HudTutorial.cs) — 처음부터 시작할 때마다 한 번씩 =====
-           eat: B1에서 시작하고 잠시 뒤 / vent: 처음으로 환풍구 옆에 왔을 때 / sight: 처음으로 사람이 6칸 안에 들어왔을 때 / spit: 처음으로 무언가로 변신하고 잠시 뒤 */
+           eat: B1에서 시작하고 잠시 뒤 / vent: 처음으로 환풍구 5칸 안에 왔을 때 / sight: 처음으로 사람이 6칸 안에 들어왔을 때 / spit: 처음으로 무언가로 변신하고 잠시 뒤 */
         readonly HashSet<string> tutSeen = new HashSet<string>();
         float tutSpitT;
         void UpdateTutorials(float dt)
@@ -252,8 +252,8 @@ namespace Specimen07
                 tutSpitT += dt;
                 if (tutSpitT > 0.8f) ShowTutorial("spit");
             }
-            // 환풍구: 처음으로 환풍구 바로 옆에 왔을 때
-            if (tutSeen.Contains("eat") && !tutSeen.Contains("vent") && p.eating == null && NearVent() >= 0) { ShowTutorial("vent"); return; }
+            // 환풍구: 처음으로 환풍구 근처(5칸 안)에 왔을 때 — 그쪽으로 안 들어가도 한 번은 보이게
+            if (tutSeen.Contains("eat") && !tutSeen.Contains("vent") && p.eating == null && VentWithin(5f)) { ShowTutorial("vent"); return; }
         }
         void ShowTutorial(string id)
         {
@@ -1592,6 +1592,13 @@ namespace Specimen07
         }
 
         // 바로 옆(1.3칸 안)에 있는 환풍구 칸 (y*w+x), 없으면 -1
+        bool VentWithin(float r)
+        {
+            var p = S.player; int px = U.Floor(p.x), py = U.Floor(p.y), n = Mathf.CeilToInt(r);
+            for (int ty = py - n; ty <= py + n; ty++) for (int tx = px - n; tx <= px + n; tx++)
+                if (TileAt(tx, ty) == 'v' && U.Dist(p.x, p.y, tx + 0.5f, ty + 0.5f) <= r) return true;
+            return false;
+        }
         int NearVent()
         {
             var p = S.player; int px = U.Floor(p.x), py = U.Floor(p.y), best = -1; float bd = 1.3f;
