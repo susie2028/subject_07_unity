@@ -9,3 +9,5 @@ ffmpeg -i tut_eat.mp4 -vf "fps=12,scale=380:380:flags=lanczos" -start_number 0 .
 ffmpeg -i tut_sight_src.mp4 -vf "crop=1000:1000:820:150,fps=12,scale=380:380:flags=lanczos" -start_number 0 ../../../Assets/Resources/Art/UI/tut_sight_%d.png
 4) 달리기 카드: 위에 체력·스태미너 바(원본 왼쪽 위), 아래에 주인공을 따라가는 화면 — Tools 없이 파이썬으로 합성 (대화 기록 참고)
 (영상 파일을 Assets/StreamingAssets/Tutorial/<이름>.mp4 에 두면 그림이 없을 때 영상 재생기로도 시도한다)
+5) 환풍구 카드: 주인공(보라색 픽셀)을 프레임마다 찾아 그 위치를 부드럽게 따라가며 820×820으로 잘라 380×380으로 (앞 4장·끝 8장은 멈춤 반복)
+   tut_vent_src.mp4 → Assets/Resources/Art/UI/tut_vent_0..39.png

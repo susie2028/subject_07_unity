@@ -29,6 +29,8 @@ namespace Specimen07
                 body = "사람들의 시야 안에 들어가면\n걸리게 됩니다.\n시야를 잘 피해서 움직이세요." },
             new TutorialCard { id = "spit", title = "튜토리얼", media = "tut_spit",
                 body = "<color=#ffd84a>Q</color>를 누르면 변신을 풀고\n먹었던 것을 그 자리에 뱉어냅니다.\n뱉어진 사람은 잠시 기절합니다." },   // 한 줄이 길면 자동으로 줄이 바뀜
+            new TutorialCard { id = "vent", title = "튜토리얼", media = "tut_vent",
+                body = "환풍구는 <color=#ffd84a>본모습</color>일 때만\n통과해 반대편으로 갈 수 있습니다.\n변신 중이라면 <color=#ffd84a>Q</color>로\n변신을 풀어야 합니다." },
         };
 
         // ★ 배치 (1920×1080 기준)

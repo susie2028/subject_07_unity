@@ -235,7 +235,7 @@ namespace Specimen07
 
         /* 엘리베이터 */
         /* ===== 튜토리얼 카드 (내용·모양은 HudTutorial.cs) — 처음부터 시작할 때마다 한 번씩 =====
-           eat: B1에서 시작하고 잠시 뒤 / sight: 처음으로 사람이 6칸 안에 들어왔을 때 / spit: 처음으로 무언가로 변신하고 잠시 뒤 */
+           eat: B1에서 시작하고 잠시 뒤 / vent: 처음으로 환풍구 옆에 왔을 때 / sight: 처음으로 사람이 6칸 안에 들어왔을 때 / spit: 처음으로 무언가로 변신하고 잠시 뒤 */
         readonly HashSet<string> tutSeen = new HashSet<string>();
         float tutSpitT;
         void UpdateTutorials(float dt)
@@ -252,6 +252,8 @@ namespace Specimen07
                 tutSpitT += dt;
                 if (tutSpitT > 0.8f) ShowTutorial("spit");
             }
+            // 환풍구: 처음으로 환풍구 바로 옆에 왔을 때
+            if (tutSeen.Contains("eat") && !tutSeen.Contains("vent") && p.eating == null && NearVent() >= 0) { ShowTutorial("vent"); return; }
         }
         void ShowTutorial(string id)
         {
