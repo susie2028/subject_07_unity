@@ -980,7 +980,7 @@ namespace Specimen07
             float scale = 1;
             if (f.type == FormType.Human)
             {
-                float sc0; if (!ViewKit.ApplyStand(player, p.form, p.face, out sc0, p.speedNow > 0.3f ? t : -1)) sc0 = player.sprite.pixelsPerUnit / ViewKit.CHAR_PX;
+                float sc0; if (!ViewKit.ApplyStand(player, ViewKit.PlayerKind(p), p.face, out sc0, p.speedNow > 0.3f ? t : -1)) sc0 = player.sprite.pixelsPerUnit / ViewKit.CHAR_PX;
                 scale = sc0; humanPose = ViewKit.LastPose;
                 bool warn = p.timer < f.dur * 0.25f;
                 player.color = warn ? Color.Lerp(Tint(p.x, p.y), new Color(1, 0.6f, 0.65f), 0.5f + 0.5f * Mathf.Sin(t * 8)) : Tint(p.x, p.y);

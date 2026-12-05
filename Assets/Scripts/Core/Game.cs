@@ -737,7 +737,7 @@ namespace Specimen07
                         var n = tg.npc;
                         n.alive = false; n.frozen = false;
                         GainCards(n.ch);
-                        p.srcKind = 1; p.srcId = n.id;
+                        p.srcKind = 1; p.srcId = n.id; p.pal = n.pal;   // 먹은 사람과 똑같은 모습(머리색 등)으로
                         if (!n.temp) Fl.missing.Add(new Missing { t = Cfg.missingDelay, x = n.x, y = n.y, label = n.label });
                     }
                     else if (tg.IsTile)

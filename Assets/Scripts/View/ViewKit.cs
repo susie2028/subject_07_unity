@@ -214,6 +214,13 @@ namespace Specimen07
 
         internal static bool HasWalk(string kind) { return Art.Has("walk_" + kind + "_front_0"); }
         // 같은 종류라도 사람마다 다른 모습: stand_<종류>_v2, _v3 … 그림이 있으면 사람 id로 골라 씀
+        // 주인공이 사람으로 변신했을 때 그릴 그림 종류: 먹은 그 사람의 모습 그대로 (없으면 직업 기본 모습)
+        internal static string PlayerKind(Player p)
+        {
+            if (p.srcKind != 1 || string.IsNullOrEmpty(p.pal) || !p.pal.StartsWith(p.form)) return p.form;
+            string k = Variant(p.pal, p.srcId ?? "");
+            return Art.Has("stand_" + k + "_front") ? k : p.form;
+        }
         internal static string Variant(string pal, string id)
         {
             int n = 1; while (Art.Has("stand_" + pal + "_v" + (n + 1) + "_front")) n++;
