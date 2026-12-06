@@ -514,7 +514,10 @@ namespace Specimen07
 
         void GainCards(string charId)
         {
-            var got = Data.Chars[charId].access.Where(c => !S.cards.Contains(c)).ToList();
+            // 먹은 사람의 직급 카드 한 장만 (연구원 → 연구 카드). 아래 직급 카드는 그 사람을 직접 먹어야 얻는다
+            var acc = Data.Chars[charId].access;
+            var got = new List<string>();
+            if (acc.Length > 0 && !S.cards.Contains(acc[acc.Length - 1])) got.Add(acc[acc.Length - 1]);
             if (got.Count == 0) return;
             S.cards.AddRange(got);
             S.cards.Sort((a, b) => Array.IndexOf(Data.CardOrder, a) - Array.IndexOf(Data.CardOrder, b));
