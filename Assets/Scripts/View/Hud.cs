@@ -85,6 +85,21 @@ namespace Specimen07
             BuildOverlays();
         }
 
+        // 물건으로 변신했을 때 '현재 형태' 아이콘: 먹은 그 모형의 그림 그대로 (책상·서류함·화분·선반 칸 그림), 없으면 직업별 기본 그림
+        static readonly Dictionary<string, string> ObjIconFallback = new Dictionary<string, string> {
+            { "cabinet", "tile_shelf" }, { "bigplant", "tile_shelf_2" }, { "shelf", "tile_shelf_3" }, { "desk", "tile_table" } };
+        static string ObjIconKey(Specimen07.Player p)
+        {
+            if (!string.IsNullOrEmpty(p.look) && p.look[0] == '@' && (p.srcKind == 2 || p.srcKind == 3))
+            {
+                int bar = p.look.IndexOf('|'); string k = bar > 1 ? p.look.Substring(1, bar - 1) : p.look.Substring(1);
+                if (Art.Has(k)) return k;
+            }
+            string fb;
+            if (ObjIconFallback.TryGetValue(p.form, out fb) && Art.Has(fb)) return fb;
+            return "obj_" + p.form;   // 의자·쓰레기통·카트·화분·정수기·상자는 Art.cs 가 그려 준다
+        }
+
         /* ================= 만들기 도우미 ================= */
         static RectTransform R(Transform parent, string name, Vector2 aMin, Vector2 aMax, Vector2 pivot, Vector2 pos, Vector2 size)
         {
@@ -576,14 +591,14 @@ namespace Specimen07
             if (mode != Mode.Play && mode != Mode.Dying && !force) { UpdateBubbles(); return; }
             var p = S.player; var f = Data.Forms[p.form];
 
-            string kindNow = f.type == FormType.Human ? ViewKit.PlayerKind(p) : p.form;
+            string kindNow = f.type == FormType.Human ? ViewKit.PlayerKind(p) : f.type == FormType.Object ? ObjIconKey(p) : p.form;
             if (force || lastForm != kindNow)
             {
                 lastForm = kindNow;
                 formName.text = f.name;
                 timerBox.gameObject.SetActive(f.type != FormType.Body);
                 bool stand = f.type == FormType.Human && Art.Has("stand_" + kindNow + "_front");
-                formIcon.sprite = Art.Get(f.type == FormType.Body ? "player_blob" : stand ? "stand_" + kindNow + "_front" : f.type == FormType.Human ? "char_" + p.form : "obj_" + p.form);
+                formIcon.sprite = Art.Get(f.type == FormType.Body ? "player_blob" : stand ? "stand_" + kindNow + "_front" : f.type == FormType.Human ? "char_" + p.form : kindNow);
                 formIcon.rectTransform.localRotation = Quaternion.Euler(0, 0, f.type == FormType.Human && !stand ? -90 : 0);
                 formIcon.preserveAspect = true;
                 if (f.type == FormType.Body) { var fr = Art.Frames("player_idle_down"); if (fr.Count > 0) formIcon.sprite = fr[0]; }
