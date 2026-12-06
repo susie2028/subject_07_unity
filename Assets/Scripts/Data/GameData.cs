@@ -118,7 +118,7 @@ namespace Specimen07
                 { "shelf", new FormDef { id = "shelf", name = "선반",      type = FormType.Object, speed = 1.8f, dur = 15, seenSpeed = 0,  zone = "wall", radius = 0.56f } },
                 // 선반('S') 칸은 그림이 셋 중 하나: 서류함 / 큰 화분 / 병 선반. 먹으면 보이는 그대로 (모양은 그 칸 그대로 떠 옴)
                 { "cabinet", new FormDef { id = "cabinet", name = "서류함", type = FormType.Object, speed = 1.8f, dur = 15, seenSpeed = 0, zone = "wall", radius = 0.56f } },
-                { "bigplant", new FormDef { id = "bigplant", name = "화단", type = FormType.Object, speed = 2.2f, dur = 12, seenSpeed = 0, zone = "wall", radius = 0.56f } },
+                { "bigplant", new FormDef { id = "bigplant", name = "재배 선반", type = FormType.Object, speed = 2.2f, dur = 12, seenSpeed = 0, zone = "wall", radius = 0.56f } },
             };
             foreach (var kv in Chars)
             {
