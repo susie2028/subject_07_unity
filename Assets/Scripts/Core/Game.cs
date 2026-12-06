@@ -240,6 +240,7 @@ namespace Specimen07
         float tutSpitT;
         void UpdateTutorials(float dt)
         {
+            if (!Settings.Tutorials) return;   // 설정에서 튜토리얼 끔 → 카드 안 띄움 (다시 켜면 아직 안 본 카드부터)
             var p = S.player;
             if (!tutSeen.Contains("eat") && S.floorId == "B1" && S.elapsed > 1.2f) { ShowTutorial("eat"); return; }
             // 달리기: 먹기 카드 뒤 조금 돌아다닌 다음

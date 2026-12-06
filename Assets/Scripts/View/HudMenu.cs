@@ -206,6 +206,8 @@ namespace Specimen07
         public static float SfxVolume { get { return PlayerPrefs.GetFloat("specimen07.sfx", 0.9f); } set { PlayerPrefs.SetFloat("specimen07.sfx", value); PlayerPrefs.Save(); } }       // 효과음
         public static float Step(float v, float d) { return Mathf.Clamp01(Mathf.Round((v + d) * 10) / 10f); }
         public static string Pct(float v) { return Mathf.RoundToInt(v * 100) + "%"; }
+        static int tutCache = -1;
+        public static bool Tutorials { get { if (tutCache < 0) tutCache = PlayerPrefs.GetInt("specimen07.tutorials", 1); return tutCache == 1; } set { tutCache = value ? 1 : 0; PlayerPrefs.SetInt("specimen07.tutorials", tutCache); PlayerPrefs.Save(); } }   // 튜토리얼 카드 띄우기
         public static bool Minimap { get { return PlayerPrefs.GetInt("specimen07.minimap", 1) == 1; } set { PlayerPrefs.SetInt("specimen07.minimap", value ? 1 : 0); PlayerPrefs.Save(); } }
     }
 }
