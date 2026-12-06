@@ -50,7 +50,7 @@ namespace Specimen07
         RectTransform formCard, timerBox; Image timerFill, timerBg; Text timerLabel, timerNum, countdown; float heartT;
         readonly List<Image> cardBoxes = new List<Image>(); readonly List<Text> cardTexts = new List<Text>();
         GameObject pillSeen, pillOdd, pillVent;
-        Text floorTag, objective, alarmText, meta; GameObject alarmBox;
+        Text floorTag, objective, alarmText, meta, clockText; GameObject alarmBox;
         RawImage mini; Texture2D miniTex; Color32[] miniBase, miniPx; int miniTick;
         Image hintBg; Text hint;
         GameObject alertBox; Text alertText, alertSub; float alertT = -1;
@@ -253,6 +253,12 @@ namespace Specimen07
             var mrt = R(hr, "Minimap", new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-26, -26), new Vector2(MINI_W, MINI_H));   // 오른쪽 위
             mini = mrt.gameObject.AddComponent<RawImage>(); mini.raycastTarget = false;
             miniLabels = Stretch(mrt, "Labels");   // 방 이름 (본 방만)
+
+            // ── 지도 오른쪽 아래: 걸린 시간 (지도를 끄면 그 자리 위로 올라간다)
+            clockText = Txt(hr, "Clock", "0:00", 28, Data.Hex("#e6e0f2"), TextAnchor.UpperRight, true);
+            clockText.rectTransform.anchorMin = clockText.rectTransform.anchorMax = clockText.rectTransform.pivot = new Vector2(1, 1);
+            clockText.rectTransform.sizeDelta = new Vector2(300, 40);
+            clockText.raycastTarget = false;
 
             // ── 오른쪽 위: 기록 (설정은 Esc)
             meta = Txt(hr, "Meta", "", 24, Data.Hex("#c9c3d8"), TextAnchor.UpperRight); meta.gameObject.SetActive(false);   // 기록 문구는 안 띄움
@@ -633,6 +639,8 @@ namespace Specimen07
             bool cd = mode == Mode.Play && (p.eatCd > 0 || p.npcCd > 0);
             pillCd.SetActive(cd);
             if (cd) pillCdText.text = p.eatCd > 0 ? "소화 중 " + Mathf.CeilToInt(p.eatCd) : "사람 소화 중 " + Mathf.CeilToInt(p.npcCd);
+            clockText.text = Data.FmtTime(S.elapsed);
+            clockText.rectTransform.anchoredPosition = new Vector2(-30, mini.gameObject.activeSelf ? -26 - MINI_H - 10 : -26);
             meta.text = "재시도 " + game.deaths + "회   경보 " + S.alarms + "회   " + Data.FmtTime(S.elapsed);
 
             // 위험 테두리
