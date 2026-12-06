@@ -151,6 +151,7 @@ namespace Specimen07
         // 탈출 성공: 엔딩 컷씬 → 결과 카드
         public void ShowEnding(string who)
         {
+            lastEnding = who ?? "";
             PlayStory(EndingPages(who), () => { HideIntro(); ShowClear(); });
         }
 

@@ -386,9 +386,10 @@ namespace Specimen07
 
             // 클리어
             ovClear = Overlay("Clear", out card, 1000).gameObject; ovClear.AddComponent<KeyNav>();
-            Txt(card, "Head", "탈출 성공", 130, EXIT, TextAnchor.UpperLeft, true);
+            Txt(card, "Head", "탈출 성공", 96, EXIT, TextAnchor.UpperLeft, true);
             var stats = Row(card, "Stats", 60);
             stTime = Stat(stats, "걸린 시간"); stDeaths = Stat(stats, "재시도"); stAlarms = Stat(stats, "경보");
+            BuildRecords(card);   // 아이디 적고 기록 등록 + 최고 기록 TOP 10 (HudRecords.cs)
             row = Row(card, "Buttons", 12);
             Btn(row, "처음부터 다시", FLESH, Data.Hex("#170c24"), () => game.NewRun(), 300, 70);
             Btn(row, "메인 화면", PANEL, FG, () => game.GoToMenu(), 220, 70);
@@ -429,7 +430,7 @@ namespace Specimen07
         }
 
         /* ================= 화면 전환 ================= */
-        public void HideAllOverlays() { HideMenu(); HidePause(); HideTutorial(); HideDialogue(); ovHowTo.SetActive(false); if (ovStory != null) ovStory.SetActive(false); ovLift.SetActive(false); ovOver.SetActive(false); ovClear.SetActive(false); }
+        public void HideAllOverlays() { CloseWebName(); HideMenu(); HidePause(); HideTutorial(); HideDialogue(); ovHowTo.SetActive(false); if (ovStory != null) ovStory.SetActive(false); ovLift.SetActive(false); ovOver.SetActive(false); ovClear.SetActive(false); }
         public void SetHudVisible(bool on) { hudRoot.SetActive(on); }   // 엔딩 대화 동안 체력바·지도 숨김
         public void ShowTitle() { HideAllOverlays(); ShowMenu(); hudRoot.SetActive(false); }
         public void ShowHowTo() { ovHowTo.SetActive(true); ovHowTo.transform.SetAsLastSibling(); }
@@ -544,6 +545,7 @@ namespace Specimen07
             var S = game.S;
             stTime.text = Data.FmtTime(S.elapsed); stDeaths.text = game.deaths + "회"; stAlarms.text = S.alarms + "회";
             ovClear.SetActive(true);
+            OpenRecords();
             hint.transform.parent.gameObject.SetActive(false);
         }
 
